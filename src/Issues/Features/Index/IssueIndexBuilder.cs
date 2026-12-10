@@ -67,7 +67,7 @@ public static class IssueIndexBuilder
             {
                 warnings.Add(new IndexWarning(
                     IndexWarningKind.NoNumberFile,
-                    "файл без номера задачи в каталоге очереди",
+                    "file without a task number in a queue folder",
                     null,
                     tree.Id,
                     relative));
@@ -161,7 +161,7 @@ public static class IssueIndexBuilder
                 {
                     warnings.Add(new IndexWarning(
                         IndexWarningKind.DuplicateInTree,
-                        $"один номер в нескольких очередях дерева: {string.Join(", ", queues)}",
+                        $"one number in several queues of a worktree: {string.Join(", ", queues)}",
                         issue.Id,
                         group.Key,
                         null));
@@ -176,7 +176,7 @@ public static class IssueIndexBuilder
             {
                 warnings.Add(new IndexWarning(
                     IndexWarningKind.QueueDiffers,
-                    "задача лежит в разных очередях разных деревьев",
+                    "the task is in different queues of different worktrees",
                     issue.Id,
                     null,
                     null));
@@ -187,7 +187,7 @@ public static class IssueIndexBuilder
         {
             warnings.Add(new IndexWarning(
                 IndexWarningKind.CounterBehind,
-                $"максимальный номер {maxNumber} больше счётчика {counter}",
+                $"max number {maxNumber} is greater than the counter {counter}",
                 null,
                 null,
                 null));

@@ -63,5 +63,5 @@ public static class IssueCategories
         => TryNormalize(value, out var category)
             ? category
             : throw new ArgumentException(
-                $"неизвестная категория «{value}»; есть: {string.Join(", ", Order)}");
+                $"unknown category «{value}»; available: {string.Join(", ", Order)}");
 }

@@ -19,7 +19,7 @@ public sealed class IssueReviewerTests
         await Assert.That(result.MarkerAdded).IsTrue();
         await Assert.That(result.From).IsEqualTo("In Progress/100. Feat - example.md");
         await Assert.That(result.To).IsEqualTo("Review/100. Feat - example.md");
-        await Assert.That(result.Commit).Contains("готово к ревью");
+        await Assert.That(result.Commit).Contains("ready for review");
         await Assert.That(result.MoveCommit).Contains("→ Review");
         await Assert.That(result.StrictFailures.Count).IsEqualTo(0);
 

@@ -30,7 +30,7 @@ public static class IndexLookup
         {
             var found = TreeResolver.Find(index, tree)
                 ?? throw new InvalidOperationException(
-                    $"дерево не найдено: «{tree}»; {TreeResolver.Hint(index)}");
+                    $"tree not found: «{tree}»; {TreeResolver.Hint(index)}");
             occurrences = occurrences
                 .Where(occurrence => string.Equals(occurrence.TreeId, found.Id, StringComparison.Ordinal))
                 .ToList();
@@ -67,7 +67,7 @@ public static class IndexLookup
         if (!queues.Contains(wanted, StringComparer.OrdinalIgnoreCase))
         {
             throw new InvalidOperationException(
-                $"очередь не найдена: «{queue}»; есть: {string.Join(", ", queues)}");
+                $"queue not found: «{queue}»; available: {string.Join(", ", queues)}");
         }
     }
 }

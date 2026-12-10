@@ -96,7 +96,7 @@ public static class TaskPassportBuilder
             {
                 warnings.Add(new PassportWarning(
                     "no-base",
-                    $"git: {ex.Message} — ahead/behind и коммиты не посчитаны",
+                    $"git: {ex.Message} - ahead/behind and commits were not calculated",
                     tree.Id,
                     null));
             }

@@ -24,7 +24,7 @@ public sealed record IssueId(int Number, IReadOnlyList<int> Parts)
 
         if (!IdPattern.IsMatch(value))
         {
-            throw new ArgumentException($"неверный номер задачи: «{text}» (ожидается 36, 036 или 112.3.1)");
+            throw new ArgumentException($"invalid task number: «{text}» (expected 36, 036 or 112.3.1)");
         }
 
         var parts = value

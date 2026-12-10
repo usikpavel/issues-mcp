@@ -31,7 +31,7 @@ public sealed class CounterLock : IDisposable
             catch (IOException ex)
             {
                 throw new TimeoutException(
-                    $"счётчик занят другим процессом дольше {timeout.TotalSeconds:0} с (lock-файл {path})",
+                    $"counter is locked by another process for more than {timeout.TotalSeconds:0} s (lock file {path})",
                     ex);
             }
         }

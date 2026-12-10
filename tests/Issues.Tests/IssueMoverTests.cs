@@ -23,7 +23,7 @@ public sealed class IssueMoverTests
         await Assert.That(result.Number).IsEqualTo("100");
         await Assert.That(result.From).IsEqualTo("Backlog/100. Feat - example.md");
         await Assert.That(result.To).IsEqualTo("In Progress/100. Feat - example.md");
-        await Assert.That(result.Commit).Contains("100: файл задачи → In Progress (#100)");
+        await Assert.That(result.Commit).Contains("100: task file → In Progress (#100)");
         await Assert.That(File.Exists(Path.Combine(worktree, "Issues", "In Progress", "100. Feat - example.md"))).IsTrue();
         await Assert.That(repo.GitOutputIn(worktree, "status", "--porcelain").Trim()).IsEqualTo(string.Empty);
         await Assert.That(repo.GitOutputIn(worktree, "log", "-1", "--pretty=%s")).Contains("In Progress");
@@ -93,7 +93,7 @@ public sealed class IssueMoverTests
             .Throws<IssueMoveException>();
 
         await Assert.That(error!.Code).IsEqualTo(1);
-        await Assert.That(error.Message).Contains("изменён");
+        await Assert.That(error.Message).Contains("file changed");
         await Assert.That(error.Message).Contains("--force");
         await Assert.That(File.Exists(path)).IsTrue();
     }

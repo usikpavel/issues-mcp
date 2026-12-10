@@ -98,7 +98,7 @@ public static class IssueQueries
         var issue = index.Issues.FirstOrDefault(item => item.Id == id.Normalized);
         if (issue is null)
         {
-            return new IssueContentResult(null, [], $"задача {id.Normalized} не найдена");
+            return new IssueContentResult(null, [], $"task {id.Normalized} not found");
         }
 
         var occurrences = tree is { Length: > 0 }
@@ -112,7 +112,7 @@ public static class IssueQueries
             return new IssueContentResult(
                 null,
                 Variants(issue),
-                $"в дереве «{tree}» задачи {id.Normalized} нет");
+                $"worktree «{tree}» has no task {id.Normalized}");
         }
 
         if (occurrences.Count > 1)
@@ -120,7 +120,7 @@ public static class IssueQueries
             return new IssueContentResult(
                 null,
                 Variants(issue),
-                $"задача {id.Normalized} есть в нескольких деревьях — укажите tree");
+                $"task {id.Normalized} exists in several worktrees - pass tree");
         }
 
         var occurrence = occurrences[0];

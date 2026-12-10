@@ -86,7 +86,7 @@ public sealed class IssueQueriesTests
         var unknown = IssueQueries.Show(index, "999", null);
         var bad = IssueQueries.Show(index, "не номер", null);
 
-        await Assert.That(unknown.Error).Contains("не найдена");
+        await Assert.That(unknown.Error).Contains("not found");
         await Assert.That(bad.Error).IsNotNull();
         await Assert.That(bad.Content).IsNull();
     }

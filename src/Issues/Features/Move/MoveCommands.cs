@@ -14,7 +14,7 @@ public static class MoveCommands
     {
         if (tree is not { Length: > 0 } || to is not { Length: > 0 })
         {
-            Console.Error.WriteLine("move: нужны --tree и --to; хеш — только для изменённого файла");
+            Console.Error.WriteLine("move: --tree and --to are required; the hash is only for a changed file");
             return 1;
         }
 

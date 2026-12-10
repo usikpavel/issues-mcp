@@ -55,8 +55,8 @@ public static class IssueQueryCommands
         if (found.Count == 0)
         {
             Console.Error.WriteLine(
-                $"issues: задача {id.Normalized}{DescribeFilters(queue, tree, category)} не найдена; "
-                + $"деревья: {DescribeTrees(index)}");
+                $"issues: task {id.Normalized}{DescribeFilters(queue, tree, category)} not found; "
+                + $"trees: {DescribeTrees(index)}");
             return 2;
         }
 
@@ -74,7 +74,7 @@ public static class IssueQueryCommands
             Console.WriteLine(RelativeToTree(index, found[0]));
             if (!IsDefaultTree(index, found[0].TreeId))
             {
-                Console.Error.WriteLine($"issues: файл в дереве {found[0].TreeId} — путь относительно него");
+                Console.Error.WriteLine($"issues: file in worktree {found[0].TreeId} - the path is relative to it");
             }
 
             return 0;
@@ -83,7 +83,7 @@ public static class IssueQueryCommands
         ConsoleOutput.Write(ConsoleOutput.Lines(found.Select(occurrence =>
             $"{occurrence.TreeId} · {occurrence.Queue} · {RelativeToTree(index, occurrence)}")));
 
-        Console.Error.WriteLine("issues: уточните --tree <дерево> или --queue <очередь>");
+        Console.Error.WriteLine("issues: pass --tree <tree> or --queue <queue>");
         return 0;
     }
 
@@ -104,7 +104,7 @@ public static class IssueQueryCommands
 
         if (found.Count == 0)
         {
-            Console.Error.WriteLine($"issues: задача {id.Normalized}{DescribeFilters(queue, tree, category)} не найдена");
+            Console.Error.WriteLine($"issues: task {id.Normalized}{DescribeFilters(queue, tree, category)} not found");
             return 2;
         }
 
@@ -113,14 +113,14 @@ public static class IssueQueryCommands
             ConsoleOutput.Write(ConsoleOutput.Lines(found.Select(occurrence =>
                 $"{occurrence.TreeId} · {occurrence.Queue} · {RelativeToTree(index, occurrence)}")));
             Console.Error.WriteLine(
-                $"issues: номер {id.Normalized} найден в нескольких местах — уточните --tree или --queue");
+                $"issues: number {id.Normalized} exists in several places - pass --tree or --queue");
             return 3;
         }
 
         var single = found[0];
         if (pathOnly && hash)
         {
-            Console.Error.WriteLine("issues: --hash и --path-only несовместимы");
+            Console.Error.WriteLine("issues: --hash and --path-only cannot be combined");
             return 1;
         }
 
@@ -167,7 +167,7 @@ public static class IssueQueryCommands
     {
         if (category is not { Length: > 0 })
         {
-            Console.Error.WriteLine("issues: укажите номер задачи или --category");
+            Console.Error.WriteLine("issues: pass a task number or --category");
             return 1;
         }
 
@@ -325,17 +325,17 @@ public static class IssueQueryCommands
         var parts = new List<string>();
         if (queue is { Length: > 0 })
         {
-            parts.Add($"в очереди «{queue}»");
+            parts.Add($"in queue «{queue}»");
         }
 
         if (tree is { Length: > 0 })
         {
-            parts.Add($"в дереве «{tree}»");
+            parts.Add($"in tree «{tree}»");
         }
 
         if (category is { Length: > 0 })
         {
-            parts.Add($"категории «{category}»");
+            parts.Add($"category «{category}»");
         }
 
         return parts.Count == 0 ? string.Empty : " " + string.Join(", ", parts);
@@ -343,7 +343,7 @@ public static class IssueQueryCommands
 
     private static string DescribeTrees(IssueIndex index)
         => index.Trees.Count == 0
-            ? "нет"
+            ? "none"
             : string.Join(", ", index.Trees.Select(tree => tree.IsDefault ? $"{tree.Id} ({tree.Branch})" : tree.Id));
 
     private static IssueDto ToDto(

@@ -38,7 +38,7 @@ public static class IssueLocator
             if (match is null)
             {
                 throw new InvalidOperationException(
-                    $"очередь не найдена: «{queue}»; есть: {string.Join(", ", queueDirs.Select(Path.GetFileName))}");
+                    $"queue not found: «{queue}»; available: {string.Join(", ", queueDirs.Select(Path.GetFileName))}");
             }
 
             queueDirs = [match];

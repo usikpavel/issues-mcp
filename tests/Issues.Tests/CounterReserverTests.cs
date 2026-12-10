@@ -48,7 +48,7 @@ public sealed class CounterReserverTests
         var reserveCommits = repo
             .GitOutput("log", "--pretty=%s")
             .Split('\n', StringSplitOptions.RemoveEmptyEntries)
-            .Count(line => line.Contains("зарезервирован", StringComparison.Ordinal));
+            .Count(line => line.Contains("reserved", StringComparison.Ordinal));
         await Assert.That(reserveCommits).IsEqualTo(2);
     }
 

@@ -11,7 +11,7 @@ public static class UiCommands
         await app.StartAsync();
 
         var url = $"http://127.0.0.1:{port}/";
-        Console.WriteLine($"issues ui: {url}  (Ctrl+C — остановить)");
+        Console.WriteLine($"issues ui: {url}  (Ctrl+C to stop)");
         if (!noBrowser)
         {
             UiLauncher.Open(url);

@@ -23,7 +23,7 @@ public static class TreeResolver
 
     /// <summary>Подсказка к ошибке: какие деревья есть.</summary>
     public static string Hint(IssueIndex index) =>
-        $"укажите имя дерева или полный путь: {string.Join(", ", index.Trees.Select(tree => tree.Id))}";
+        $"pass a tree name or a full path: {string.Join(", ", index.Trees.Select(tree => tree.Id))}";
 
     static string? TryFullPath(string value)
     {

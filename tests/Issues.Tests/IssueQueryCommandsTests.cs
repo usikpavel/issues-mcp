@@ -120,7 +120,7 @@ public sealed class IssueQueryCommandsTests
         var result = Run(() => IssueQueryCommands.Show(repo.Root, "100", "Review", null, false, false));
 
         await Assert.That(result.Code).IsEqualTo(2);
-        await Assert.That(result.Error).Contains("в очереди «Review»");
+        await Assert.That(result.Error).Contains("in queue «Review»");
     }
 
     [Test]
@@ -169,7 +169,7 @@ public sealed class IssueQueryCommandsTests
         var result = Run(() => IssueQueryCommands.Find(repo.Root, "100", null, "nope", false));
 
         await Assert.That(result.Code).IsEqualTo(1);
-        await Assert.That(result.Error).Contains("дерево не найдено");
+        await Assert.That(result.Error).Contains("tree not found");
     }
 
     [Test]
@@ -180,7 +180,7 @@ public sealed class IssueQueryCommandsTests
         var result = Run(() => IssueQueryCommands.Find(repo.Root, "999", null, null, false));
 
         await Assert.That(result.Code).IsEqualTo(2);
-        await Assert.That(result.Error).Contains("деревья: default");
+        await Assert.That(result.Error).Contains("trees: default");
     }
 
     private static TempGitRepo CreateRepo()

@@ -44,10 +44,10 @@ public static class IssueMover
         var id = ParseId(request.Number);
         var index = IssueIndexBuilder.Build(anyTreeRoot);
         var issue = index.Issues.FirstOrDefault(item => item.Id == id.Normalized)
-            ?? throw new IssueMoveException($"задача {id.Normalized} не найдена", [], 2);
+            ?? throw new IssueMoveException($"task {id.Normalized} not found", [], 2);
         var tree = TreeResolver.Find(index, request.Tree)
             ?? throw new IssueMoveException(
-                $"дерево «{request.Tree}» не найдено; {TreeResolver.Hint(index)}",
+                $"tree «{request.Tree}» not found; {TreeResolver.Hint(index)}",
                 Variants(issue),
                 2);
         var occurrences = issue.Occurrences
@@ -55,14 +55,14 @@ public static class IssueMover
             .ToList();
         if (occurrences.Count == 0)
         {
-            throw new IssueMoveException($"в дереве «{tree.Id}» задачи {id.Normalized} нет", Variants(issue), 2);
+            throw new IssueMoveException($"worktree «{tree.Id}» has no task {id.Normalized}", Variants(issue), 2);
         }
 
         if (occurrences.Count > 1)
         {
             throw new IssueMoveException(
-                $"задача {id.Normalized} лежит в нескольких очередях дерева «{tree.Id}»: "
-                + $"{string.Join(", ", occurrences.Select(occurrence => occurrence.Queue))} — разберите вручную",
+                $"task {id.Normalized} is in several queues of worktree «{tree.Id}»: "
+                + $"{string.Join(", ", occurrences.Select(occurrence => occurrence.Queue))} - resolve it manually",
                 Variants(issue),
                 2);
         }
@@ -71,7 +71,7 @@ public static class IssueMover
         var targetQueue = TargetQueue(tree.Path, request.To);
         if (string.Equals(occurrence.Queue, targetQueue, StringComparison.Ordinal))
         {
-            throw new IssueMoveException($"задача {id.Normalized} уже в очереди «{targetQueue}»", []);
+            throw new IssueMoveException($"task {id.Normalized} is already in queue «{targetQueue}»", []);
         }
 
         if (!request.Force)
@@ -85,7 +85,7 @@ public static class IssueMover
         var toPath = Path.Combine(tree.Path, "Issues", targetRelative.Replace('/', Path.DirectorySeparatorChar));
         if (File.Exists(toPath))
         {
-            throw new IssueMoveException($"файл уже существует: {toArgument}", []);
+            throw new IssueMoveException($"the file already exists: {toArgument}", []);
         }
 
         var fromInHead = IsInHead(tree.Path, fromArgument);
@@ -98,7 +98,7 @@ public static class IssueMover
         var rewritten = RelativeLinks.Rewrite(
             sourceText, Path.GetDirectoryName(sourcePath)!, Path.GetDirectoryName(toPath)!);
         foreach (var target in rewritten.BrokenTargets)
-            Console.Error.WriteLine($"move: ссылка «{target}» была битой до переезда — оставлена как есть");
+            Console.Error.WriteLine($"move: link «{target}» was broken before the move - left as is");
         if (!string.Equals(rewritten.Text, sourceText, StringComparison.Ordinal))
             Utf8TextFile.Write(sourcePath, rewritten.Text, hasBom);
 
@@ -110,7 +110,7 @@ public static class IssueMover
             return new MoveResult(id.Normalized, tree.Id, occurrence.RelativePath, targetRelative, null);
         }
 
-        var message = $"{id.Normalized}: файл задачи → {targetQueue} (#{id.Number})";
+        var message = $"{id.Normalized}: task file → {targetQueue} (#{id.Number})";
         var paths = new List<string> { toArgument };
         if (fromInHead)
             paths.Add(fromArgument);
@@ -135,7 +135,7 @@ public static class IssueMover
             catch (Exception rollbackError)
             {
                 throw new IssueMoveException(
-                    $"коммит переезда не удался ({commitError.Message}), откат тоже: {rollbackError.Message}",
+                    $"the move commit failed ({commitError.Message}), rollback also failed: {rollbackError.Message}",
                     []);
             }
 
@@ -233,7 +233,7 @@ public static class IssueMover
         return queues.FirstOrDefault(name => string.Equals(name, requested, StringComparison.OrdinalIgnoreCase))
             ?? KnownQueues.FirstOrDefault(name => string.Equals(name, requested, StringComparison.OrdinalIgnoreCase))
             ?? throw new IssueMoveException(
-                $"очередь «{to}» не найдена в дереве: {string.Join(", ", queues)}",
+                $"queue «{to}» not found in the worktree: {string.Join(", ", queues)}",
                 []);
     }
 
@@ -257,8 +257,8 @@ public static class IssueMover
             if (!string.Equals(occurrence.Hash, expectedHash, StringComparison.OrdinalIgnoreCase))
             {
                 throw new IssueMoveException(
-                    $"не совпал хеш: ожидался {expectedHash}, сейчас {occurrence.Hash} — файл изменился, "
-                    + "перечитайте задачу и повторите (409)",
+                    $"hash mismatch: expected {expectedHash}, got {occurrence.Hash} - the file changed, "
+                    + "re-read the task and retry (409)",
                     [],
                     4);
             }
@@ -269,8 +269,8 @@ public static class IssueMover
         if (occurrence.IsDirty)
         {
             throw new IssueMoveException(
-                "файл изменён (незакоммиченная правка) — подтвердите версию явным --expected-hash "
-                + $"(sha256 из `issues show {id.Normalized} --hash`) или переносите с --force",
+                "file changed (uncommitted edit) - confirm the version with an explicit --expected-hash "
+                + $"(sha256 from `issues show {id.Normalized} --hash`) or move with --force",
                 []);
         }
     }

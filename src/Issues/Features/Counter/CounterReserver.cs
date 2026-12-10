@@ -33,7 +33,7 @@ public static class CounterReserver
         var (fresh, index, counter) = FreshState(tree.Path);
         var number = Math.Max(index.Counter, index.MaxNumber) + 1;
         counter.Write(number);
-        var commit = CommitCounter(fresh.Path, $"Счётчик: зарезервирован номер {number}");
+        var commit = CommitCounter(fresh.Path, $"Counter: reserved number {number}");
         return new CounterChange(number, index.Counter, fresh.Id, fresh.Branch, commit);
     }
 
@@ -49,7 +49,7 @@ public static class CounterReserver
         }
 
         counter.Write(index.MaxNumber);
-        var commit = CommitCounter(fresh.Path, $"Счётчик: поднят до {index.MaxNumber} по максимуму номеров в деревьях");
+        var commit = CommitCounter(fresh.Path, $"Counter: raised to {index.MaxNumber} (max task number across worktrees)");
         return new CounterChange(index.MaxNumber, index.Counter, fresh.Id, fresh.Branch, commit);
     }
 
@@ -66,7 +66,7 @@ public static class CounterReserver
         }
 
         counter.Write(value);
-        var commit = CommitCounter(fresh.Path, $"Счётчик: записан номер {value}");
+        var commit = CommitCounter(fresh.Path, $"Counter: set to {value}");
         return new CounterChange(value, current, fresh.Id, fresh.Branch, commit);
     }
 
@@ -80,7 +80,7 @@ public static class CounterReserver
     /// <summary>Ключ блокировки — путь основного дерева: он один у всех вызовов, из какого бы дерева ни звали.</summary>
     private static IndexTree DefaultTree(string anyTreeRoot)
         => WorktreeReader.Read(anyTreeRoot).FirstOrDefault(tree => tree.IsDefault)
-            ?? throw new InvalidOperationException("в репозитории нет основного рабочего дерева (git worktree list пуст)");
+            ?? throw new InvalidOperationException("the repository has no main worktree (git worktree list is empty)");
 
     /// <summary>
     /// Состояние под блокировкой: индекс пересобирается заново, чтобы видеть резерв, сделанный другим процессом,
@@ -90,12 +90,12 @@ public static class CounterReserver
     {
         var index = IssueIndexBuilder.Build(anyTreeRoot);
         var tree = index.Trees.FirstOrDefault(item => item.IsDefault)
-            ?? throw new InvalidOperationException("в репозитории нет основного рабочего дерева (git worktree list пуст)");
+            ?? throw new InvalidOperationException("the repository has no main worktree (git worktree list is empty)");
         if (!string.Equals(tree.Branch, BaseBranch, StringComparison.Ordinal))
         {
             throw new InvalidOperationException(
-                $"счётчик правится только в основном дереве на ветке «{BaseBranch}», "
-                + $"а дерево «{tree.Path}» сейчас на ветке «{tree.Branch}»");
+                $"the counter can only be changed in the main worktree on branch «{BaseBranch}», "
+                + $"but worktree «{tree.Path}» is on branch «{tree.Branch}»");
         }
 
         EnsureCounterClean(tree.Path);
@@ -109,7 +109,7 @@ public static class CounterReserver
         if (status.Length > 0)
         {
             throw new InvalidOperationException(
-                $"COUNTER.md в основном дереве изменён ({status}) — сначала закоммитьте или откатите правку");
+                $"COUNTER.md in the main worktree is modified ({status}) - commit or revert it first");
         }
     }
 

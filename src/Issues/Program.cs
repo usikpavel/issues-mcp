@@ -38,29 +38,29 @@ catch (Exception ex)
 
 static string RepoRootPath(string? repo)
     => RepoLocator.Resolve(repo, AppContext.BaseDirectory) ?? throw new InvalidOperationException(
-        "не найден корень репозитория (AGENTS.md) — укажите --repo");
+        "repository root not found (AGENTS.md) - pass --repo");
 
 static Option<string?> RepoOption()
-    => new("--repo") { Description = "Корень репозитория (по умолчанию — вверх от каталога exe до AGENTS.md)." };
+    => new("--repo") { Description = "Repository root (default: upward from the exe directory to AGENTS.md)." };
 
 static Command BuildCounterCommand()
 {
-    var counter = new Command("counter", "Счётчик номеров задач Issues/COUNTER.md.");
+    var counter = new Command("counter", "Task number counter in Issues/COUNTER.md.");
 
-    var get = new Command("get", "Счётчик основного дерева и номер следующей задачи (то же — без команды).");
+    var get = new Command("get", "Counter of the main worktree and the next task number (same as no command).");
     var getRepo = RepoOption();
     get.Options.Add(getRepo);
     get.SetAction(parse => CounterCommands.Get(RepoRootPath(parse.GetValue(getRepo))));
 
     var reserve = new Command(
         "reserve",
-        "Выдать номер новой задачи: максимум по всем деревьям + 1, запись и коммит COUNTER.md в dev.");
+        "Reserve the next task number: max across worktrees + 1, write and commit COUNTER.md to dev.");
     var reserveRepo = RepoOption();
     reserve.Options.Add(reserveRepo);
     reserve.SetAction(parse => CounterCommands.Reserve(RepoRootPath(parse.GetValue(reserveRepo))));
 
-    var set = new Command("set", "Записать номер вручную — только основное дерево на dev (восстановление счётчика).");
-    var numberArgument = new Argument<int>("number") { Description = "Последний использованный номер задачи." };
+    var set = new Command("set", "Set the counter manually in the main worktree on dev (counter recovery).");
+    var numberArgument = new Argument<int>("number") { Description = "Last used task number." };
     var setRepo = RepoOption();
     set.Arguments.Add(numberArgument);
     set.Options.Add(setRepo);
@@ -68,7 +68,7 @@ static Command BuildCounterCommand()
         RepoRootPath(parse.GetValue(setRepo)),
         parse.GetValue(numberArgument)));
 
-    var sync = new Command("sync", "Поднять счётчик до максимума номеров по всем деревьям (основное дерево, коммит).");
+    var sync = new Command("sync", "Raise the counter to the max number across worktrees (main worktree, commit).");
     var syncRepo = RepoOption();
     sync.Options.Add(syncRepo);
     sync.SetAction(parse => CounterCommands.Sync(RepoRootPath(parse.GetValue(syncRepo))));
@@ -85,21 +85,21 @@ static Command BuildStatusCommand()
 {
     var repoOption = new Option<string?>("--repo")
     {
-        Description = "Корень репозитория (по умолчанию — вверх от каталога exe до AGENTS.md).",
+        Description = "Repository root (default: upward from the exe directory to AGENTS.md).",
     };
     var baseOption = new Option<string>("--base", "-b", "-Base")
     {
-        Description = "Ветка, относительно которой считается «влито» (по умолчанию dev).",
+        Description = "Branch used to decide whether a task is merged (default dev).",
         DefaultValueFactory = _ => "dev",
     };
 
-    var jsonOption = new Option<bool>("--json") { Description = "Машинный отчёт (очереди, коммиты, счётчик)." };
+    var jsonOption = new Option<bool>("--json") { Description = "Machine-readable report (queues, commits, counter)." };
     var strictOption = new Option<bool>("--strict")
     {
-        Description = "Код 1, если файл с [готово к ревью] ещё в In Progress.",
+        Description = "Exit code 1 when a file with [готово к ревью] is still in In Progress.",
     };
 
-    var status = new Command("status", "Состояние очередей Issues по git-истории.");
+    var status = new Command("status", "Issue queue state from git history.");
     status.Options.Add(repoOption);
     status.Options.Add(baseOption);
     status.Options.Add(jsonOption);
@@ -162,29 +162,29 @@ static Command BuildFindCommand()
 {
     var repoOption = new Option<string?>("--repo")
     {
-        Description = "Корень репозитория (по умолчанию — вверх от каталога exe до AGENTS.md).",
+        Description = "Repository root (default: upward from the exe directory to AGENTS.md).",
     };
     var queueOption = new Option<string?>("--queue")
     {
-        Description = "Очередь Issues (например, \"In Progress\"); по умолчанию — все очереди.",
+        Description = "Issue queue (for example, \"In Progress\"); default: all queues.",
     };
     var treeOption = new Option<string?>("--tree")
     {
-        Description = "Дерево: default или имя каталога worktree — уточняет копию файла.",
+        Description = "Tree: default or a worktree folder name - selects the file copy.",
     };
-    var jsonOption = new Option<bool>("--json") { Description = "Вывести JSON." };
+    var jsonOption = new Option<bool>("--json") { Description = "Print JSON." };
     var categoryOption = new Option<string?>("--category")
     {
-        Description = "Категория: Bug, Feat, Refactor, Arch, Infra, Docs, Test, Research, Report, Other. "
-            + "Без номера — список файлов категории.",
+        Description = "Category: Bug, Feat, Refactor, Arch, Infra, Docs, Test, Research, Report, Other. "
+            + "Without a number - list files of the category.",
     };
     var idArgument = new Argument<string?>("number")
     {
-        Description = "Номер задачи или подзадачи: 36, 036, 112.3.1; без номера — список по --category.",
+        Description = "Task or subtask number: 36, 036, 112.3.1; without a number - list by --category.",
         Arity = ArgumentArity.ZeroOrOne,
     };
 
-    var find = new Command("find", "Найти файл задачи по номеру во всех деревьях Issues/**.");
+    var find = new Command("find", "Find a task file by number in all worktrees Issues/**.");
     find.Arguments.Add(idArgument);
     find.Options.Add(repoOption);
     find.Options.Add(queueOption);
@@ -205,32 +205,32 @@ static Command BuildShowCommand()
 {
     var repoOption = new Option<string?>("--repo")
     {
-        Description = "Корень репозитория (по умолчанию — вверх от каталога exe до AGENTS.md).",
+        Description = "Repository root (default: upward from the exe directory to AGENTS.md).",
     };
     var queueOption = new Option<string?>("--queue")
     {
-        Description = "Очередь Issues (например, \"In Progress\"); по умолчанию — все очереди.",
+        Description = "Issue queue (for example, \"In Progress\"); default: all queues.",
     };
     var treeOption = new Option<string?>("--tree")
     {
-        Description = "Дерево: default или имя каталога worktree — выбирает копию файла.",
+        Description = "Tree: default or a worktree folder name - selects the file copy.",
     };
     var pathOnlyOption = new Option<bool>("--path-only")
     {
-        Description = "Печатать только абсолютный путь, без содержимого.",
+        Description = "Print only the absolute path, without the content.",
     };
-    var hashOption = new Option<bool>("--hash") { Description = "Путь, дерево, очередь и sha256 — без содержимого." };
-    var jsonOption = new Option<bool>("--json") { Description = "Вывести JSON (путь и содержимое)." };
+    var hashOption = new Option<bool>("--hash") { Description = "Path, tree, queue and sha256 - without the content." };
+    var jsonOption = new Option<bool>("--json") { Description = "Print JSON (path and content)." };
     var categoryOption = new Option<string?>("--category")
     {
-        Description = "Категория: Bug, Feat, Refactor, Arch, Infra, Docs, Test, Research, Report, Other — уточняет поиск.",
+        Description = "Category: Bug, Feat, Refactor, Arch, Infra, Docs, Test, Research, Report, Other - narrows the search.",
     };
     var idArgument = new Argument<string>("number")
     {
-        Description = "Номер задачи или подзадачи: 36, 036, 112.3.1.",
+        Description = "Task or subtask number: 36, 036, 112.3.1.",
     };
 
-    var show = new Command("show", "Прочитать задачу или подзадачу по номеру (UTF-8).");
+    var show = new Command("show", "Read a task or subtask by number (UTF-8).");
     show.Arguments.Add(idArgument);
     show.Options.Add(repoOption);
     show.Options.Add(queueOption);
@@ -253,19 +253,19 @@ static Command BuildShowCommand()
 static Command BuildResumeCommand()
 {
     var repoOption = RepoOption();
-    var jsonOption = new Option<bool>("--json") { Description = "Машинный паспорт: поля R8, разбирается ConvertFrom-Json." };
+    var jsonOption = new Option<bool>("--json") { Description = "Machine-readable passport: R8 fields, parsed by ConvertFrom-Json." };
     var fullOption = new Option<bool>("--full")
     {
-        Description = "Все коммиты задачи и git diff --stat от merge-base с dev.",
+        Description = "All task commits and git diff --stat from the merge-base with dev.",
     };
     var idArgument = new Argument<string>("number")
     {
-        Description = "Номер задачи или подзадачи: 191, 112.3.",
+        Description = "Task or subtask number: 191, 112.3.",
     };
 
     var resume = new Command(
         "resume",
-        "Паспорт задачи: где лежит, ветка, ahead/behind, коммиты и правки — без текста задачи.");
+        "Task passport: location, branch, ahead/behind, commits and changes - without the task text.");
     resume.Arguments.Add(idArgument);
     resume.Options.Add(repoOption);
     resume.Options.Add(jsonOption);
@@ -283,30 +283,30 @@ static Command BuildMoveCommand()
     var repoOption = RepoOption();
     var treeOption = new Option<string?>("--tree")
     {
-        Description = "Дерево: default или имя каталога worktree (обязателен — мутация без дерева не выполняется).",
+        Description = "Tree: default or a worktree folder name (required - a mutation needs a tree).",
     };
     var toOption = new Option<string?>("--to")
     {
-        Description = "Целевая очередь: Backlog, In Progress, Review, Done и т. п.",
+        Description = "Target queue: Backlog, In Progress, Review, Done, etc.",
     };
     var hashOption = new Option<string?>("--expected-hash", "--hash")
     {
-        Description = "Хеш файла, который вы видели (sha256 из `show --hash`); для чистого файла не нужен.",
+        Description = "Hash of the file you saw (sha256 from `show --hash`); not needed for a clean file.",
     };
     var noCommitOption = new Option<bool>("--no-commit")
     {
-        Description = "Не коммитить: перемещение остаётся в индексе.",
+        Description = "Do not commit: the move stays staged.",
     };
     var forceOption = new Option<bool>("--force")
     {
-        Description = "Перенести изменённый файл без проверки хеша (версия подтверждена вручную).",
+        Description = "Move a changed file without the hash check (version confirmed manually).",
     };
     var idArgument = new Argument<string>("number")
     {
-        Description = "Номер задачи или подзадачи: 189, 112.3.",
+        Description = "Task or subtask number: 189, 112.3.",
     };
 
-    var move = new Command("move", "Перенести файл задачи в другую очередь одного дерева (git mv + коммит).");
+    var move = new Command("move", "Move a task file to another queue of one tree (git mv + commit).");
     move.Arguments.Add(idArgument);
     move.Options.Add(repoOption);
     move.Options.Add(treeOption);
@@ -330,20 +330,20 @@ static Command BuildReviewCommand()
     var repoOption = RepoOption();
     var treeOption = new Option<string?>("--tree")
     {
-        Description = "Дерево задачи: default или имя каталога worktree (обязателен).",
+        Description = "Task tree: default or a worktree folder name (required).",
     };
     var noteOption = new Option<string?>("--note")
     {
-        Description = "Короткая строка после маркера: что сделано.",
+        Description = "Short line after the marker: what was done.",
     };
     var idArgument = new Argument<string>("number")
     {
-        Description = "Номер задачи или подзадачи: 211, 112.3.",
+        Description = "Task or subtask number: 211, 112.3.",
     };
 
     var review = new Command(
         "review",
-        "Сдать задачу: маркер в «Состоянии работ», перенос в Review, коммиты и проверка strict.");
+        "Submit a task: marker in «Состояние работ», move to Review, commits and strict check.");
     review.Arguments.Add(idArgument);
     review.Options.Add(repoOption);
     review.Options.Add(treeOption);
@@ -360,11 +360,11 @@ static Command BuildIndexCommand()
 {
     var repoOption = new Option<string?>("--repo")
     {
-        Description = "Корень репозитория (по умолчанию — вверх от каталога exe до AGENTS.md).",
+        Description = "Repository root (default: upward from the exe directory to AGENTS.md).",
     };
-    var jsonOption = new Option<bool>("--json") { Description = "Вывести JSON (то же, что видят UI и MCP)." };
+    var jsonOption = new Option<bool>("--json") { Description = "Print JSON (same as the UI and MCP see)." };
 
-    var index = new Command("index", "Индекс задач по всем рабочим деревьям.");
+    var index = new Command("index", "Task index across all worktrees.");
     index.Options.Add(repoOption);
     index.Options.Add(jsonOption);
     index.SetAction(parse => IndexCommands.Print(
@@ -377,10 +377,10 @@ static Command BuildMcpCommand()
 {
     var repoOption = new Option<string?>("--repo")
     {
-        Description = "Корень репозитория (по умолчанию — вверх от каталога exe до AGENTS.md).",
+        Description = "Repository root (default: upward from the exe directory to AGENTS.md).",
     };
 
-    var mcp = new Command("mcp", "MCP-сервер (stdio): задачи из всех рабочих деревьев.");
+    var mcp = new Command("mcp", "MCP server (stdio): tasks from all worktrees.");
     mcp.Options.Add(repoOption);
     mcp.SetAction(parse => McpCommands
         .RunAsync(RepoRootPath(parse.GetValue(repoOption)))
@@ -394,15 +394,15 @@ static Command BuildUiCommand()
     var repoOption = RepoOption();
     var portOption = new Option<int>("--port")
     {
-        Description = $"Порт на 127.0.0.1 (по умолчанию {UiHost.DefaultPort}).",
+        Description = $"Port on 127.0.0.1 (default {UiHost.DefaultPort}).",
         DefaultValueFactory = _ => UiHost.DefaultPort,
     };
     var noBrowserOption = new Option<bool>("--no-browser")
     {
-        Description = "Не открывать браузер.",
+        Description = "Do not open the browser.",
     };
 
-    var ui = new Command("ui", "Просмотрщик задач: дерево, markdown, открытие в редакторе (только чтение).");
+    var ui = new Command("ui", "Task viewer: tree, markdown, open in editor (read-only).");
     ui.Options.Add(repoOption);
     ui.Options.Add(portOption);
     ui.Options.Add(noBrowserOption);

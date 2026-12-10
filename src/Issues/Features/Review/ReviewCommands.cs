@@ -9,7 +9,7 @@ public static class ReviewCommands
     {
         if (tree is not { Length: > 0 })
         {
-            Console.Error.WriteLine("review: нужен --tree (дерево задачи)");
+            Console.Error.WriteLine("review: --tree is required (the task tree)");
             return 1;
         }
 
@@ -32,7 +32,7 @@ public static class ReviewCommands
                 return 0;
             }
 
-            Console.Error.WriteLine("review: strict — файлы с маркером ещё в In Progress:");
+            Console.Error.WriteLine("review: strict - files with the marker are still in In Progress:");
             foreach (var failure in result.StrictFailures)
                 Console.Error.WriteLine($"  {failure}");
 

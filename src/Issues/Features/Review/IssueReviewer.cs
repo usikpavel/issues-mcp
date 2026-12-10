@@ -35,21 +35,21 @@ public static class IssueReviewer
         var id = ParseId(request.Number);
         var index = IssueIndexBuilder.Build(anyTreeRoot);
         var issue = index.Issues.FirstOrDefault(item => item.Id == id.Normalized)
-            ?? throw new IssueCommandException($"задача {id.Normalized} не найдена", 2);
+            ?? throw new IssueCommandException($"task {id.Normalized} not found", 2);
         var tree = TreeResolver.Find(index, request.Tree)
             ?? throw new IssueCommandException(
-                $"дерево «{request.Tree}» не найдено; {TreeResolver.Hint(index)}",
+                $"tree «{request.Tree}» not found; {TreeResolver.Hint(index)}",
                 2);
         var occurrences = issue.Occurrences
             .Where(occurrence => string.Equals(occurrence.TreeId, tree.Id, StringComparison.Ordinal))
             .ToList();
         if (occurrences.Count == 0)
-            throw new IssueCommandException($"в дереве «{tree.Id}» задачи {id.Normalized} нет", 2);
+            throw new IssueCommandException($"worktree «{tree.Id}» has no task {id.Normalized}", 2);
         if (occurrences.Count > 1)
         {
             throw new IssueCommandException(
-                $"задача {id.Normalized} лежит в нескольких очередях дерева «{tree.Id}»: "
-                + $"{string.Join(", ", occurrences.Select(occurrence => occurrence.Queue))} — разберите вручную",
+                $"task {id.Normalized} is in several queues of worktree «{tree.Id}»: "
+                + $"{string.Join(", ", occurrences.Select(occurrence => occurrence.Queue))} - resolve it manually",
                 2);
         }
 
@@ -57,7 +57,7 @@ public static class IssueReviewer
         if (!string.Equals(occurrence.Queue, InProgressQueue, StringComparison.OrdinalIgnoreCase))
         {
             throw new IssueCommandException(
-                $"задача {id.Normalized} в очереди «{occurrence.Queue}», а сдают из «{InProgressQueue}»");
+                $"task {id.Normalized} is in queue «{occurrence.Queue}», but review starts from «{InProgressQueue}»");
         }
 
         var (text, hasBom) = Utf8TextFile.Read(occurrence.FullPath);
@@ -70,7 +70,7 @@ public static class IssueReviewer
         {
             var relative = "Issues/" + occurrence.RelativePath;
             GitCommand.Run(tree.Path, "add", "--", relative);
-            commit = $"{id.Normalized}: файл задачи — готово к ревью (#{id.Number})";
+            commit = $"{id.Normalized}: task file - ready for review (#{id.Number})";
             GitCommit.Paths(tree.Path, commit, relative);
         }
 

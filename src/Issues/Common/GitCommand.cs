@@ -34,7 +34,7 @@ public static class GitCommand
         }
 
         var started = Stopwatch.StartNew();
-        using var process = Process.Start(psi) ?? throw new InvalidOperationException("Не удалось запустить git.");
+        using var process = Process.Start(psi) ?? throw new InvalidOperationException("cannot start git.");
         process.StandardInput.Close();
 
         var stdoutTask = process.StandardOutput.ReadToEndAsync();
@@ -42,7 +42,7 @@ public static class GitCommand
         if (!process.WaitForExit(60000))
         {
             process.Kill(entireProcessTree: true);
-            throw new TimeoutException($"git {string.Join(' ', args)} не завершился за 60 секунд");
+            throw new TimeoutException($"git {string.Join(' ', args)} did not finish within 60 seconds");
         }
 
         var stdout = stdoutTask.GetAwaiter().GetResult();
@@ -56,7 +56,7 @@ public static class GitCommand
         if (process.ExitCode != 0)
         {
             throw new InvalidOperationException(
-                $"git {string.Join(' ', args)} завершился с кодом {process.ExitCode}: {stderr.Trim()}");
+                $"git {string.Join(' ', args)} exited with code {process.ExitCode}: {stderr.Trim()}");
         }
 
         return stdout;
