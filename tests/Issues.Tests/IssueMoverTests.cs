@@ -220,7 +220,14 @@ public sealed class IssueMoverTests
         EnsureQueue(worktree, "In Progress");
         var hooks = Path.Combine(worktree, "test-hooks");
         Directory.CreateDirectory(hooks);
-        File.WriteAllText(Path.Combine(hooks, "pre-commit"), "#!/bin/sh\nexit 1\n");
+        var hook = Path.Combine(hooks, "pre-commit");
+        File.WriteAllText(hook, "#!/bin/sh\nexit 1\n");
+        if (!OperatingSystem.IsWindows())
+        {
+            File.SetUnixFileMode(
+                hook,
+                UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
         repo.GitIn(worktree, "config", "core.hooksPath", hooks);
         var backlog = Path.Combine(worktree, "Issues", "Backlog", "100. Feat - example.md");
         var hash = Hash(backlog);
