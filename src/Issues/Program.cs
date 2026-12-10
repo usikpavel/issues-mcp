@@ -380,12 +380,27 @@ static Command BuildMcpCommand()
         Description = "Repository root (default: upward from the exe directory to AGENTS.md).",
     };
 
-    var mcp = new Command("mcp", "MCP server (stdio): tasks from all worktrees.");
+    var httpOption = new Option<bool>("--http")
+    {
+        Description = "Serve over HTTP on 127.0.0.1 instead of stdio (endpoint /mcp).",
+    };
+    var portOption = new Option<int>("--port")
+    {
+        Description = $"HTTP port on 127.0.0.1 (default {McpCommands.DefaultHttpPort}).",
+        DefaultValueFactory = _ => McpCommands.DefaultHttpPort,
+    };
+
+    var mcp = new Command("mcp", "MCP server (stdio or --http): tasks from all worktrees.");
     mcp.Options.Add(repoOption);
-    mcp.SetAction(parse => McpCommands
-        .RunAsync(RepoRootPath(parse.GetValue(repoOption)))
-        .GetAwaiter()
-        .GetResult());
+    mcp.Options.Add(httpOption);
+    mcp.Options.Add(portOption);
+    mcp.SetAction(parse =>
+    {
+        var repoRoot = RepoRootPath(parse.GetValue(repoOption));
+        return parse.GetValue(httpOption)
+            ? McpCommands.RunHttpAsync(repoRoot, parse.GetValue(portOption)).GetAwaiter().GetResult()
+            : McpCommands.RunAsync(repoRoot).GetAwaiter().GetResult();
+    });
     return mcp;
 }
 

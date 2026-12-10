@@ -113,7 +113,7 @@ Subtasks live in a folder named after the task: `Issues/In Progress/042/042.1. T
 | `issues review <n> --tree <tree> [--note <text>]` | Add the ready marker, move to `Review`, commit and check strict. |
 | `issues index [--json]` | Index tasks across all worktrees. |
 | `issues ui [--port 9181] [--no-browser]` | Local read-only task viewer. |
-| `issues mcp [--repo <path>]` | MCP server over stdio. |
+| `issues mcp [--http [--port 9180]] [--repo <path>]` | MCP server over stdio or HTTP. |
 
 Common options: `--repo <path>` (repository root), `--tree <tree>` (`default`, a worktree folder or a
 full path), `--queue <queue>`, `--category <category>`, `--json` where supported.
@@ -183,6 +183,10 @@ environment variable.
 
 With a global tool, set `command` to `issues` and `args` to `["mcp"]`. With a local tool, use
 `dotnet`, `["tool", "run", "issues", "mcp"]`.
+
+The server also speaks streamable HTTP: `issues mcp --http [--port 9180]` serves the same tools on
+`http://127.0.0.1:9180/mcp`. Loopback only, no TLS and no auth, like the viewer; stdio stays the
+default.
 
 The server exposes `issues_*` tools: `issues_trees`, `issues_list`, `issues_show`, `issues_check`,
 `issues_counter` and `issues_move`. They see all worktrees at once, so an agent does not have to guess a

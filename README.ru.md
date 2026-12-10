@@ -113,7 +113,7 @@ issues ui --port 9181
 | `issues review <n> --tree <tree> [--note <text>]` | Маркер готовности, перенос в `Review`, коммит и проверка strict. |
 | `issues index [--json]` | Индекс задач по всем деревьям. |
 | `issues ui [--port 9181] [--no-browser]` | Локальный просмотрщик только для чтения. |
-| `issues mcp [--repo <path>]` | MCP-сервер по stdio. |
+| `issues mcp [--http [--port 9180]] [--repo <path>]` | MCP-сервер по stdio или HTTP. |
 
 Общие опции: `--repo <path>` (корень репозитория), `--tree <tree>` (`default`, каталог worktree или
 полный путь), `--queue <queue>`, `--category <category>`, `--json` где поддерживается.
@@ -183,6 +183,10 @@ issues ui --port 9181
 
 С глобальным инструментом укажите `command` = `issues` и `args` = `["mcp"]`. С локальным — `dotnet`
 и `["tool", "run", "issues", "mcp"]`.
+
+Сервер умеет и streamable HTTP: `issues mcp --http [--port 9180]` отдаёт те же инструменты на
+`http://127.0.0.1:9180/mcp`. Только loopback, без TLS и авторизации, как у просмотрщика; stdio
+остаётся режимом по умолчанию.
 
 Сервер даёт инструменты `issues_*`: `issues_trees`, `issues_list`, `issues_show`, `issues_check`,
 `issues_counter` и `issues_move`. Они видят все деревья сразу, поэтому агенту не нужно угадывать дерево
