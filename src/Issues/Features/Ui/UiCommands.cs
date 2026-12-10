@@ -2,7 +2,7 @@ using Microsoft.Extensions.Hosting;
 
 namespace Issues.Features.Ui;
 
-/// <summary>Запуск просмотрщика: `run.cmd ui [--port 9180] [--no-browser] [--repo <корень>]`.</summary>
+/// <summary>Запуск просмотрщика: `run.cmd ui [--port 9181] [--no-browser] [--repo <корень>]`.</summary>
 public static class UiCommands
 {
     public static async Task<int> RunAsync(string repoRoot, int port, bool noBrowser)

@@ -69,7 +69,7 @@ The package is also an MCP server: `PackageType=McpServer`, `.mcp/server.json` i
 issues counter reserve
 issues show 42
 issues status --strict
-issues ui --port 9180
+issues ui --port 9181
 ```
 
 ## Repository layout
@@ -112,7 +112,7 @@ Subtasks live in a folder named after the task: `Issues/In Progress/042/042.1. T
 | `issues move <n> --tree <tree> --to <queue>` | Move one task file with `git mv` and one commit. |
 | `issues review <n> --tree <tree> [--note <text>]` | Add the ready marker, move to `Review`, commit and check strict. |
 | `issues index [--json]` | Index tasks across all worktrees. |
-| `issues ui [--port 9180] [--no-browser]` | Local read-only task viewer. |
+| `issues ui [--port 9181] [--no-browser]` | Local read-only task viewer. |
 | `issues mcp [--repo <path>]` | MCP server over stdio. |
 
 Common options: `--repo <path>` (repository root), `--tree <tree>` (`default`, a worktree folder or a
@@ -156,7 +156,7 @@ to hand a task to review.
 ## Viewer
 
 `issues ui` binds Kestrel to `127.0.0.1` only and shows tasks from all git worktrees. It is read-only:
-the viewer never writes to `Issues/`. The default port is `9180`; the page polls `/api/index` every two
+the viewer never writes to `Issues/`. The default port is `9181`; the page polls `/api/index` every two
 seconds with `If-None-Match` and gets `304` when nothing changed. The interface is English or Russian;
 the `RU`/`EN` button remembers the choice.
 

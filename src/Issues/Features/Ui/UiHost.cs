@@ -37,7 +37,7 @@ public sealed record UiError(string Error);
 /// </summary>
 public static class UiHost
 {
-    public const int DefaultPort = 9180;
+    public const int DefaultPort = 9181;
 
     public static WebApplication Build(string repoRoot, int port)
     {

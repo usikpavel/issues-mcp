@@ -69,7 +69,7 @@ dotnet tool run issues --version
 issues counter reserve
 issues show 42
 issues status --strict
-issues ui --port 9180
+issues ui --port 9181
 ```
 
 ## Структура репозитория
@@ -112,7 +112,7 @@ issues ui --port 9180
 | `issues move <n> --tree <tree> --to <queue>` | Перенести один файл через `git mv` и один коммит. |
 | `issues review <n> --tree <tree> [--note <text>]` | Маркер готовности, перенос в `Review`, коммит и проверка strict. |
 | `issues index [--json]` | Индекс задач по всем деревьям. |
-| `issues ui [--port 9180] [--no-browser]` | Локальный просмотрщик только для чтения. |
+| `issues ui [--port 9181] [--no-browser]` | Локальный просмотрщик только для чтения. |
 | `issues mcp [--repo <path>]` | MCP-сервер по stdio. |
 
 Общие опции: `--repo <path>` (корень репозитория), `--tree <tree>` (`default`, каталог worktree или
@@ -156,7 +156,7 @@ issues ui --port 9180
 ## Просмотрщик
 
 `issues ui` слушает только `127.0.0.1` и показывает задачи из всех git-деревьев. Просмотрщик только
-читает: в `Issues/` он никогда не пишет. Порт по умолчанию — `9180`; страница опрашивает `/api/index`
+читает: в `Issues/` он никогда не пишет. Порт по умолчанию — `9181`; страница опрашивает `/api/index`
 раз в две секунды с `If-None-Match` и получает `304`, если ничего не изменилось. Язык интерфейса —
 английский или русский; кнопка `RU`/`EN` запоминает выбор.
 
