@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.usikpavel/issues-mcp",
   "title": "Issues MCP",
-  "description": "Issue queue for a git repository: read, search, move and review tasks, with a local viewer and an MCP server for AI agents.",
+  "description": "Issue queue for a git repository with a local viewer and an MCP server for AI agents.",
   "version": "0.1.0",
   "websiteUrl": "https://github.com/usikpavel/issues-mcp",
   "repository": {
