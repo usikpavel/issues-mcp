@@ -8,10 +8,10 @@
 
 **English** | [Русский](README.ru.md)
 
-Issue queue for your git repository: a .NET tool and an MCP server for AI agents. Tasks are plain
-markdown files in `Issues/`, stored in your repository next to the code. The tool keeps them in sync
-across git worktrees and branches, finds and reads them by number, moves them between queues, shows a
-local viewer and talks to MCP clients. There is no external service.
+An issue queue that lives in your git repository: a .NET tool and an MCP server for AI agents. Tasks
+are plain markdown files in `Issues/`, next to the code. The tool finds and reads them by number across
+git worktrees and branches, moves them between queues, shows a local viewer and talks to MCP clients.
+There is no external service.
 
 [![Issues viewer](assets/issues-ui.png)](assets/issues-ui.png)
 
@@ -22,24 +22,87 @@ local viewer and talks to MCP clients. There is no external service.
 Used by [Solo .NET Harness](https://github.com/usikpavel/solo-dotnet-harness) — a repository workplace
 for a solo .NET developer.
 
-## What it does
+## Why it exists
 
-- **Numbers.** `counter reserve` gives the next task number once for all worktrees and commits
-  `Issues/COUNTER.md` to `dev`.
-- **Reading.** `find` and `show` look up a task by number in every git worktree, without guessing paths.
-- **Queues.** `move` and `review` move a task file with `git mv` and a commit; `review` also writes the
-  ready marker and checks `status --strict`.
-- **Status.** `status` shows `In Progress` and `Review` from git history and branch state.
-- **Passport.** `resume` prints where a task lives, its branch, commits and issue-file changes.
-- **Viewer.** `ui` serves a local read-only page with tasks from all worktrees.
-- **MCP.** `mcp` runs a stdio server so an AI agent can list, read, move and create tasks.
+The tool is for a developer who keeps tasks as text, works in git worktrees, and often hands work to an
+AI agent.
+
+A task tracker usually lives in another service. The code is in git; the task is in a browser tab. You
+copy the task into the agent chat, and after a new chat the agent no longer knows which branch,
+worktree or file the work belongs to. You have to remember it too.
+
+Here the task is a markdown file in `Issues/`, committed with the change it describes. `git log`, your
+editor and the agent read the same file. There is no second copy and no sync.
+
+Plain files are enough in one folder. They start to slip when worktrees and parallel agents enter the
+picture:
+
+- the same task number exists in several worktrees, and it is not obvious which copy is current;
+- two agents reserve the same number at the same time;
+- a hand-made move stays uncommitted or loses its history;
+- after a break, neither you nor the agent remembers where the task lives.
+
+issues-mcp closes these gaps without adding a server. It does not replace the files; it keeps them
+consistent.
+
+## What becomes easier
+
+- **One number for all worktrees.** `issues counter reserve` takes the next number under a lock, writes
+  `Issues/COUNTER.md` and commits it to `dev`. Two agents in two worktrees cannot get the same number.
+- **A task found by number, not by path.** `issues show 42` finds the file in any worktree and prints it
+  in UTF-8. If the number exists in several places, it says so instead of picking one; `--tree` or
+  `--queue` chooses. `--path-only` gives a path for your editor or agent.
+- **A safe handoff to an agent.** The MCP server exposes `issues_*` tools that see every worktree at
+  once: list, read, check the index, reserve numbers and move files. The agent does not guess a tree in
+  every call, and you do not paste paths.
+- **A passport after a break.** `issues resume 42` prints the tree, branch, ahead/behind, task commits
+  and changes to task files. One command instead of five, and a new chat can start from facts.
+- **Review as one step.** `issues review 42 --tree 42` writes the ready marker, moves the file with
+  `git mv`, commits, and runs the strict check. The move is in git history, not in an uncommitted
+  working copy.
+- **A guard against stale moves.** `move` accepts `--expected-hash`. If the file changed after the agent
+  read it, the move is refused with exit code 4 instead of overwriting the newer version.
+- **One page for the whole queue.** `issues ui` shows tasks from all worktrees on a local read-only
+  page: queues, categories, search and keyboard navigation. It binds to `127.0.0.1`, works offline and
+  never writes to `Issues/`.
+- **A check for CI.** `issues status --strict` exits with code 1 when a task is marked ready
+  but still sits in `In Progress`, or a plan slice has no task file. `--json` gives the same report to
+  scripts, so it is easy to wire into CI or a pre-commit hook.
+- **No lock-in.** The tasks are plain markdown; the tool only reads and moves them. Uninstall it, and
+  the files, history and links still work in git and on GitHub.
+
+## A typical loop
+
+```bash
+issues counter reserve                     # 42 — once for all worktrees
+git worktree add ../42 -b issue/42-add-feature
+issues move 42 --tree 42 --to "In Progress"
+# ... code and commits that reference (#42) ...
+issues resume 42                           # tree, branch, commits, task-file changes
+issues review 42 --tree 42                 # ready marker, move to Review, commit, strict check
+issues ui                                  # every task from every worktree, read-only
+```
+
+## When it is not a fit
+
+- **You need a tracker for people outside the repository.** Notifications, sprint boards, assigning
+  work, permissions, time tracking, search across repositories — GitHub Issues, Linear or Jira are the
+  right tools. issues-mcp does not try to be one.
+- **Non-developers must see the tasks.** They would need a git client or the local viewer; there is no
+  shared web service.
+- **You work alone in one folder, without worktrees or agents.** Plain markdown and your editor are
+  enough. The tool becomes useful when copies, numbers and parallel work multiply.
+- **Your repository has no `dev` branch.** `counter reserve` commits `COUNTER.md` to `dev`, and that is
+  where the number is kept. On a single-branch repository `counter reserve` will not work.
+- **You need tested macOS support.** CI covers Windows and Linux; macOS is not tested yet.
 
 ## Requirements
 
 - .NET 10 SDK or runtime. The viewer uses the ASP.NET Core shared framework; the SDK includes it.
 - `git` on `PATH`.
-- A git repository with `Issues/` queues and an `AGENTS.md` file at the root (see the layout below).
-  Use `--repo` or `ISSUES_REPO` when the current folder is not the repository root.
+- A git repository with `Issues/` queues (see the layout below). The repository root is found by
+  `AGENTS.md`, or passed with `--repo` / `ISSUES_REPO`.
+- A `dev` branch. `counter` writes and commits `Issues/COUNTER.md` to it.
 
 ## Install
 
@@ -66,15 +129,6 @@ dotnet tool run issues --version
 ```
 
 The package is also an MCP server: `PackageType=McpServer`, `.mcp/server.json` is inside the package.
-
-## Quick start
-
-```bash
-issues counter reserve
-issues show 42
-issues status --strict
-issues ui --port 9181
-```
 
 ## Repository layout
 
