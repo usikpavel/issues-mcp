@@ -86,7 +86,7 @@ jobs:
           tool=$(ls nupkg/IssuesMcp.*.nupkg | head -n 1)
           test -n "$tool"
           if ls nupkg/*.snupkg >/dev/null 2>&1; then echo 'A symbols package is not published'; exit 1; fi
-          entries=$(tar -tf "$tool")
+          entries=$(unzip -Z1 "$tool")
           for required in tools/net10.0/any/issues.dll tools/net10.0/any/Issues.Core.dll tools/net10.0/any/wwwroot/index.html tools/net10.0/any/wwwroot/i18n/en.json .mcp/server.json; do
             echo "$entries" | grep -qx "$required"
           done
