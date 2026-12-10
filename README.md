@@ -11,6 +11,8 @@ markdown files in `Issues/`, stored in your repository next to the code. The too
 across git worktrees and branches, finds and reads them by number, moves them between queues, shows a
 local viewer and talks to MCP clients. There is no external service.
 
+![Issues viewer](assets/issues-ui.png)
+
 > **Status: 0.1.0.** Commands and tool names may change before 1.0.
 
 Used by [Solo .NET Harness](https://github.com/usikpavel/solo-dotnet-harness) — a repository workplace
