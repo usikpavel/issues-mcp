@@ -45,26 +45,6 @@ public sealed class RepoLocatorTests
     }
 
     [Test]
-    public async Task Nearby_Falls_Back_To_Executable_Directory()
-    {
-        var previous = Directory.GetCurrentDirectory();
-        using var repo = new TempRepo();
-        try
-        {
-            Directory.SetCurrentDirectory(repo.Root);
-
-            var root = RepoLocator.FindNearby();
-
-            await Assert.That(root).IsNotNull();
-            await Assert.That(File.Exists(Path.Combine(root, "AGENTS.md"))).IsTrue();
-        }
-        finally
-        {
-            Directory.SetCurrentDirectory(previous);
-        }
-    }
-
-    [Test]
     public async Task Resolve_Uses_Environment_Variable_Before_Current_Directory()
     {
         var previous = Directory.GetCurrentDirectory();

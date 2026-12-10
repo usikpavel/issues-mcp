@@ -97,7 +97,7 @@ public static class StatusReport
                 : "в «Состоянии работ» сказано «сделано», маркера нет";
             sb.AppendLine($"  {file.RelativePath} — {reason}");
         }
-        sb.AppendLine("Переезд: Tools\\issues\\run.cmd review <NNN[.M]> --tree <дерево>");
+        sb.AppendLine("Next: issues review <NNN[.M]> --tree <tree>");
         return sb.ToString().TrimEnd() + Environment.NewLine;
     }
 

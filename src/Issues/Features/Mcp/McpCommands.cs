@@ -22,7 +22,7 @@ public static class McpCommands
         builder.Services
             .AddMcpServer(options => options.ServerInfo = new Implementation
             {
-                Name = "project",
+                Name = "issues",
                 Version = "1.0.0",
             })
             .WithStdioServerTransport()
