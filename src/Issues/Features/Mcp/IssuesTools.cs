@@ -9,7 +9,7 @@ using ModelContextProtocol.Server;
 
 namespace Issues.Features.Mcp;
 
-/// <summary>MCP-инструменты чтения: все деревья сразу, без указания дерева в каждом вызове.</summary>
+/// <summary>MCP read tools: all worktrees at once, without a tree in every call.</summary>
 [McpServerToolType]
 public sealed class IssuesTools(IssuesMcpContext context, ILogger<IssuesTools> logger)
 {
@@ -20,7 +20,7 @@ public sealed class IssuesTools(IssuesMcpContext context, ILogger<IssuesTools> l
     };
 
     [McpServerTool(Name = "issues_trees")]
-    [Description("Рабочие деревья задач: путь, ветка, изменённые файлы задач.")]
+    [Description("Task worktrees: path, branch and changed task files.")]
     public string Trees()
     {
         logger.LogInformation("issues_trees: start");
@@ -30,13 +30,13 @@ public sealed class IssuesTools(IssuesMcpContext context, ILogger<IssuesTools> l
     }
 
     [McpServerTool(Name = "issues_list")]
-    [Description("Задачи из всех рабочих деревьев одной задачей на номер, с вхождениями (дерево + очередь).")]
+    [Description("Tasks from all worktrees, one entry per number, with occurrences (tree + queue).")]
     public string List(
-        [Description("Идентификатор дерева: default или имя каталога worktree.")] string? tree = null,
-        [Description("Очередь: Backlog, In Progress, Review, Done и т. п.")] string? queue = null,
-        [Description("Номер задачи или подзадачи; подзадачи возвращаются вместе с задачей.")] string? number = null,
-        [Description("Подстрока заголовка или номера.")] string? text = null,
-        [Description("Категория: Bug, Feat, Refactor, Arch, Infra, Docs, Test, Research, Report, Other.")] string? category = null)
+        [Description("Tree id: default or a worktree folder name.")] string? tree = null,
+        [Description("Queue: Backlog, In Progress, Review, Done, etc.")] string? queue = null,
+        [Description("Task or subtask number; subtasks are returned with the task.")] string? number = null,
+        [Description("Title or number substring.")] string? text = null,
+        [Description("Category: Bug, Feat, Refactor, Arch, Infra, Docs, Test, Research, Report, Other.")] string? category = null)
     {
         logger.LogInformation("issues_list: start, number={Number}", number);
         var index = IssueIndexBuilder.Build(context.RepoRoot);
@@ -47,10 +47,10 @@ public sealed class IssuesTools(IssuesMcpContext context, ILogger<IssuesTools> l
     }
 
     [McpServerTool(Name = "issues_show")]
-    [Description("Прочитать файл задачи. Если номер есть в нескольких деревьях, нужен tree.")]
+    [Description("Read a task file. If the number exists in several worktrees, pass tree.")]
     public string Show(
-        [Description("Номер задачи или подзадачи: 189, 112.3.")] string number,
-        [Description("Идентификатор дерева: default или имя каталога worktree.")] string? tree = null)
+        [Description("Task or subtask number: 189, 112.3.")] string number,
+        [Description("Tree id: default or a worktree folder name.")] string? tree = null)
     {
         logger.LogInformation("issues_show: start, number={Number}, tree={Tree}", number, tree);
         var index = IssueIndexBuilder.Build(context.RepoRoot);
@@ -61,7 +61,7 @@ public sealed class IssuesTools(IssuesMcpContext context, ILogger<IssuesTools> l
     }
 
     [McpServerTool(Name = "issues_check")]
-    [Description("Проблемы индекса: дубль номера в одной очереди, номер больше счётчика, расхождение очередей.")]
+    [Description("Index problems: duplicate number in one queue, number above the counter, queue mismatch.")]
     public string Check()
     {
         logger.LogInformation("issues_check: start");
@@ -72,10 +72,10 @@ public sealed class IssuesTools(IssuesMcpContext context, ILogger<IssuesTools> l
 
     [McpServerTool(Name = "issues_counter")]
     [Description(
-        "Счётчик номеров задач: get — текущий, максимум и следующий номер; reserve — атомарно выдать следующий "
-        + "номер (запись и коммит COUNTER.md в dev); sync — поднять счётчик до максимума номеров по всем деревьям.")]
+        "Task number counter: get — current, max and next number; reserve — atomically take the next "
+        + "number (write and commit COUNTER.md to dev); sync — raise the counter to the max number across worktrees.")]
     public string Counter(
-        [Description("Действие: get, reserve или sync.")] string action = "get")
+        [Description("Action: get, reserve or sync.")] string action = "get")
     {
         logger.LogInformation("issues_counter: start, action={Action}", action);
         try
@@ -89,7 +89,7 @@ public sealed class IssuesTools(IssuesMcpContext context, ILogger<IssuesTools> l
                 case "sync":
                     return Json(CounterReserver.Sync(context.RepoRoot));
                 default:
-                    return Json(new CounterError($"неизвестное действие «{action}»: ожидается get, reserve или sync"));
+                    return Json(new CounterError($"unknown action «{action}»: expected get, reserve or sync"));
             }
         }
         catch (Exception ex) when (ex is InvalidOperationException or IOException or UnauthorizedAccessException or TimeoutException)
@@ -101,16 +101,16 @@ public sealed class IssuesTools(IssuesMcpContext context, ILogger<IssuesTools> l
 
     [McpServerTool(Name = "issues_move")]
     [Description(
-        "Перенести файл задачи в другую очередь одного дерева: git mv и один коммит. Нужны tree и to; "
-        + "expectedHash обязателен для изменённого файла (несовпадение — отказ 409), force снимает проверку.")]
+        "Move a task file to another queue of one tree: git mv and one commit. Requires tree and to; "
+        + "expectedHash is required for a changed file (mismatch — 409), force skips the check.")]
     public string Move(
-        [Description("Номер задачи или подзадачи: 189, 112.3.")] string number,
-        [Description("Идентификатор дерева: default или имя каталога worktree.")] string tree,
-        [Description("Целевая очередь: Backlog, In Progress, Review, Done и т. п.")] string to,
-        [Description("Хеш содержимого файла, который видел вызывающий (sha256, hex); для чистого файла не нужен.")]
+        [Description("Task or subtask number: 189, 112.3.")] string number,
+        [Description("Tree id: default or a worktree folder name.")] string tree,
+        [Description("Target queue: Backlog, In Progress, Review, Done, etc.")] string to,
+        [Description("Hash of the file the caller saw (sha256, hex); not needed for a clean file.")]
         string? expectedHash = null,
-        [Description("Коммитить перемещение (по умолчанию true).")] bool commit = true,
-        [Description("Перенести изменённый файл без проверки хеша.")] bool force = false)
+        [Description("Commit the move (default true).")] bool commit = true,
+        [Description("Move a changed file without the hash check.")] bool force = false)
     {
         logger.LogInformation("issues_move: start, number={Number}, tree={Tree}, to={To}", number, tree, to);
         try

@@ -45,7 +45,7 @@ public static class ResumeCommands
         var passport = TaskPassportBuilder.Build(index, id, full);
         if (passport is null)
         {
-            Console.Error.WriteLine($"issues: задача {id.Normalized} не найдена ни в одном дереве");
+            Console.Error.WriteLine($"issues: task {id.Normalized} not found in any worktree");
             return 2;
         }
 
@@ -63,12 +63,12 @@ public static class ResumeCommands
     private static IEnumerable<string> Lines(TaskPassport passport)
     {
         yield return $"{passport.Id} · {passport.Category} — {ShortTitle(passport)}";
-        yield return $"дерево: {passport.Tree ?? "—"} · ветка: {passport.Branch ?? "не создана"} · "
-            + $"{AheadBehind(passport)} · правки Issues/: {(passport.HasDirtyIssueFiles ? "да" : "нет")}";
-        yield return $"вхождения: {Join(passport.Occurrences.Select(item => $"{item.Queue} ({item.TreeId})"))}";
-        yield return $"подзадачи: {Join(passport.Subtasks.Select(item => $"{item.Id} ({item.Queue})"))} · "
-            + $"материалов: {passport.Materials.Count}";
-        yield return "коммиты:";
+        yield return $"tree: {passport.Tree ?? "—"} · branch: {passport.Branch ?? "not created"} · "
+            + $"{AheadBehind(passport)} · issue-file changes: {(passport.HasDirtyIssueFiles ? "yes" : "no")}";
+        yield return $"occurrences: {Join(passport.Occurrences.Select(item => $"{item.Queue} ({item.TreeId})"))}";
+        yield return $"subtasks: {Join(passport.Subtasks.Select(item => $"{item.Id} ({item.Queue})"))} · "
+            + $"materials: {passport.Materials.Count}";
+        yield return "commits:";
 
         if (passport.Commits.Count == 0)
         {
@@ -82,7 +82,7 @@ public static class ResumeCommands
             }
         }
 
-        yield return $"счётчик: {passport.Counter} · предупреждений по задаче: {passport.Warnings.Count}";
+        yield return $"counter: {passport.Counter} · task warnings: {passport.Warnings.Count}";
 
         if (passport.DiffStat is { Count: > 0 } diffStat)
         {
@@ -93,13 +93,13 @@ public static class ResumeCommands
             }
         }
 
-        yield return $"файл: {passport.Path}";
+        yield return $"file: {passport.Path}";
     }
 
     private static string AheadBehind(TaskPassport passport)
         => passport.Ahead is null
-            ? "к dev: —"
-            : $"+{passport.Ahead}/−{passport.Behind} к dev";
+            ? "vs dev: —"
+            : $"+{passport.Ahead}/−{passport.Behind} vs dev";
 
     private static string Join(IEnumerable<string> items)
     {

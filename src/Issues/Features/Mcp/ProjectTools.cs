@@ -6,41 +6,41 @@ using Issues.Common;
 namespace Issues.Features.Mcp;
 
 /// <summary>
-/// MCP-инструменты состояния проекта: вызывают CLI `Tools/`, а не повторяют их логику.
-/// Read-only набор: сборка, тесты и проверки не меняют исходники (пишут только `bin/` и `TestResults/`).
+/// Project-state MCP tools: run the repository `Tools/` CLI instead of duplicating its logic.
+/// Read-only: builds, tests and checks do not change sources (they write only `bin/` and `TestResults/`).
 /// </summary>
 [McpServerToolType]
 public sealed class ProjectTools(IssuesMcpContext context, ILogger<ProjectTools> logger)
 {
     [McpServerTool(Name = "project_status")]
-    [Description("Состояние проекта одной командой: очереди Issues, деревья задач, Serena, предупреждения.")]
+    [Description("Project state in one command: issue queues, task worktrees, Serena, warnings.")]
     public Task<string> Status()
         => RunAsync("status", ["--json"]);
 
     [McpServerTool(Name = "project_worktree_status")]
-    [Description("Рабочие деревья и инстансы Serena; с номером — только дерево задачи.")]
+    [Description("Worktrees and Serena instances; with a number, only that task's tree.")]
     public Task<string> WorktreeStatus(
-        [Description("Номер задачи: 199. Без номера — все деревья.")] string? number = null)
+        [Description("Task number: 199. Without a number, all worktrees.")] string? number = null)
         => RunAsync("worktree", number is null ? ["status", "--json"] : ["status", number, "--json"]);
 
     [McpServerTool(Name = "project_check")]
-    [Description("Проверки правил: ссылки, переводы строк, шапки, нормы, свежесть инструментов.")]
+    [Description("Rule checks: links, line endings, headers, norms, tool freshness.")]
     public Task<string> Check(
-        [Description("Только изменённые файлы (по умолчанию true).")] bool changed = true)
+        [Description("Only changed files (default true).")] bool changed = true)
         => RunAsync("check", changed ? ["--changed"] : []);
 
     [McpServerTool(Name = "project_build")]
-    [Description("Сборка решения: только затронутое (по умолчанию) или указанная цель.")]
+    [Description("Build the solution: only affected projects (default) or the given target.")]
     public Task<string> Build(
-        [Description("Только затронутые проекты (по умолчанию true).")] bool changed = true,
-        [Description("Проект или файл, если changed = false.")] string? target = null)
+        [Description("Only affected projects (default true).")] bool changed = true,
+        [Description("Project or file when changed = false.")] string? target = null)
         => RunAsync("dotnet-build", BuildArguments("build", changed, target));
 
     [McpServerTool(Name = "project_test")]
-    [Description("Тесты решения: затронутые (по умолчанию) или конкретный тестовый проект.")]
+    [Description("Test the solution: affected tests (default) or a specific test project.")]
     public Task<string> Test(
-        [Description("Только затронутые тестовые проекты (по умолчанию true).")] bool changed = true,
-        [Description("Тестовый проект, если changed = false.")] string? target = null)
+        [Description("Only affected test projects (default true).")] bool changed = true,
+        [Description("Test project when changed = false.")] string? target = null)
         => RunAsync("dotnet-build", BuildArguments("test", changed, target));
 
     static IReadOnlyList<string> BuildArguments(string command, bool changed, string? target)

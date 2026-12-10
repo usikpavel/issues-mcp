@@ -26,16 +26,16 @@ public static class IndexCommands
         foreach (var tree in index.Trees)
         {
             var mark = tree.IsDefault ? "default" : "      ";
-            Console.WriteLine($"  {mark} {tree.Id,-28} {tree.Branch,-40} правок: {tree.DirtyIssueFiles.Count,-3} {tree.Path}");
+            Console.WriteLine($"  {mark} {tree.Id,-28} {tree.Branch,-40} changes: {tree.DirtyIssueFiles.Count,-3} {tree.Path}");
         }
 
         var subtasks = index.Issues.Count(issue => issue.ParentId is not null);
-        Console.WriteLine($"issues: {index.Issues.Count} (подзадач: {subtasks})");
+        Console.WriteLine($"issues: {index.Issues.Count} (subtasks: {subtasks})");
         Console.WriteLine($"counter: {index.Counter}, max: {index.MaxNumber}");
         Console.WriteLine($"warnings: {index.Warnings.Count}");
         foreach (var warning in index.Warnings)
         {
-            var issue = warning.Issue is null ? string.Empty : $" (задача {warning.Issue})";
+            var issue = warning.Issue is null ? string.Empty : $" (task {warning.Issue})";
             var tree = warning.Tree is null ? string.Empty : $" [{warning.Tree}]";
             Console.WriteLine($"  {warning.Kind}{issue}{tree}: {warning.Message}");
         }

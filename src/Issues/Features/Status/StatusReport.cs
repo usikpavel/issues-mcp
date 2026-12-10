@@ -50,7 +50,7 @@ public static class StatusReport
         }
 
         var counterState = counter < maxIssue
-            ? "STALE, run Tools\\issues\\run.cmd counter sync"
+            ? "STALE, run issues counter sync"
             : "ok";
         sb.AppendLine($"[counter] {counter}, max issue number in Issues: {maxIssue}  {counterState}");
         sb.AppendLine();
@@ -89,12 +89,12 @@ public static class StatusReport
     public static string BuildStrictFailures(IReadOnlyList<IssueFile> files)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("[strict] работа готова, а файл ещё в Issues/In Progress:");
+        sb.AppendLine("[strict] the work is ready, but the file is still in Issues/In Progress:");
         foreach (var file in files)
         {
             var reason = file.ReadyForReview
-                ? "есть [готово к ревью]"
-                : "в «Состоянии работ» сказано «сделано», маркера нет";
+                ? "has the [готово к ревью] marker"
+                : "says «сделано» in «Состояние работ», no marker";
             sb.AppendLine($"  {file.RelativePath} — {reason}");
         }
         sb.AppendLine("Next: issues review <NNN[.M]> --tree <tree>");
@@ -105,13 +105,13 @@ public static class StatusReport
     public static string BuildMissingSlices(IReadOnlyList<MissingSlice> missing)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("[strict] слайсы из «Порядка выполнения» без файла задачи:");
+        sb.AppendLine("[strict] plan slices without a task file:");
         foreach (var slice in missing)
         {
-            sb.AppendLine($"  {slice.ParentPath}: {slice.Id} — файла {slice.Id}.* нет");
+            sb.AppendLine($"  {slice.ParentPath}: {slice.Id} — file {slice.Id}.* is missing");
         }
 
-        sb.AppendLine("Заведите файл подзадачи в каталоге задачи: Issues/<очередь>/<NNN>/<NNN.M>. …md");
+        sb.AppendLine("Create the subtask file in the task folder: Issues/<queue>/<NNN>/<NNN.M>. …md");
         return sb.ToString().TrimEnd() + Environment.NewLine;
     }
 

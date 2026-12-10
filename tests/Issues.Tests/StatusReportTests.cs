@@ -52,13 +52,13 @@ public sealed class StatusReportTests
         var text = StatusReport.BuildStrictFailures(StatusReport.StrictFailures(new[] { file }));
 
         await Assert.That(text).Contains("186/112.3.1. Sub.md");
-        await Assert.That(text).Contains("сказано «сделано»");
+        await Assert.That(text).Contains("says «сделано»");
     }
 
     [Test]
     public async Task Reports_Stale_Counter()
     {
         var text = StatusReport.Build("master", "master", [], [], [], 10, 12);
-        await Assert.That(text).Contains("STALE, run Tools\\issues\\run.cmd counter sync");
+        await Assert.That(text).Contains("STALE, run issues counter sync");
     }
 }

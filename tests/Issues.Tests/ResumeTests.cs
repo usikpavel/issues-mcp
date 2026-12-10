@@ -152,7 +152,7 @@ public sealed class ResumeTests
 
         await Assert.That(code).IsEqualTo(0);
         await Assert.That(lines.Length).IsLessThanOrEqualTo(20);
-        await Assert.That(lines[^1].Trim()).StartsWith("файл: Issues/In Progress/");
+        await Assert.That(lines[^1].Trim()).StartsWith("file: Issues/In Progress/");
     }
 
     [Test]
@@ -197,8 +197,8 @@ public sealed class ResumeTests
 #pragma warning restore TUnit0055
 
         await Assert.That(stdout.WriteCalls).IsEqualTo(1);
-        await Assert.That(stdout.ToString()).Contains("дерево:");
-        await Assert.That(stdout.ToString()).Contains("файл: Issues/In Progress/");
+        await Assert.That(stdout.ToString()).Contains("tree:");
+        await Assert.That(stdout.ToString()).Contains("file: Issues/In Progress/");
     }
 
     private static TaskPassport Passport(TempGitRepo repo, bool full = false)
