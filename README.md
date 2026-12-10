@@ -6,7 +6,7 @@
 
 **English** | [Русский](README.ru.md)
 
-Issue queue for a git repository: a .NET tool and an MCP server for AI agents. Tasks are plain
+Issue queue for your git repository: a .NET tool and an MCP server for AI agents. Tasks are plain
 markdown files in `Issues/`, stored in your repository next to the code. The tool keeps them in sync
 across git worktrees and branches, finds and reads them by number, moves them between queues, shows a
 local viewer and talks to MCP clients. There is no external service.
