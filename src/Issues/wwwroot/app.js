@@ -361,7 +361,9 @@ function renderStatuses() {
   for (const meta of VM.QUEUES) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'status-chip ' + (state.queues.has(meta.name) ? 'is-on' : 'is-off');
+    // Цвет очереди — тот же, что у бейджа в списке (text-bg-<cls>): класс q-<cls> красит кнопку.
+    button.className = `status-chip queue-chip q-${meta.cls} `
+      + (state.queues.has(meta.name) ? 'is-on' : 'is-off');
     button.textContent = meta.short;
     button.setAttribute('aria-pressed', String(state.queues.has(meta.name)));
     button.dataset.tooltip = `${meta.name} · ${counts.get(meta.name) || 0}`;

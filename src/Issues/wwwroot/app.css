@@ -92,6 +92,29 @@ body[data-density="cozy"] { --app-row-y: 6px; }
 
 .status-chip.is-off { opacity: .45; }
 
+/* Кнопки очередей красятся в цвета бейджей: включённая — как бейдж (сплошной цвет очереди,
+   контрастный текст), выключенная — приглушённая рамка того же цвета. Класс q-<cls> повторяет
+   cls бейджа из view-model.js, поэтому цвета кнопок и бейджей не расходятся. */
+.queue-chip { --chip-rgb: var(--bs-secondary-rgb); --chip-fg: var(--bs-body-color); }
+.queue-chip.q-light { --chip-rgb: var(--bs-light-rgb); --chip-fg: #000; }
+.queue-chip.q-danger { --chip-rgb: var(--bs-danger-rgb); --chip-fg: #fff; }
+.queue-chip.q-primary { --chip-rgb: var(--bs-primary-rgb); --chip-fg: #fff; }
+.queue-chip.q-info { --chip-rgb: var(--bs-info-rgb); --chip-fg: #000; }
+.queue-chip.q-success { --chip-rgb: var(--bs-success-rgb); --chip-fg: #fff; }
+.queue-chip.q-warning { --chip-rgb: var(--bs-warning-rgb); --chip-fg: #000; }
+
+.queue-chip { border-color: rgba(var(--chip-rgb), .65); color: rgb(var(--chip-rgb)); }
+
+.queue-chip:hover { border-color: rgb(var(--chip-rgb)); }
+
+.queue-chip.is-on {
+  color: var(--chip-fg);
+  border-color: rgb(var(--chip-rgb));
+  background: rgb(var(--chip-rgb));
+}
+
+.queue-chip.is-off { opacity: .6; }
+
 /* Шрифт в выпадающих списках — как у кнопок `.btn-sm` (Bootstrap .875rem), иначе пункты меню
    выглядят крупнее самих кнопок. */
 .dropdown-menu { font-size: .875rem; }
