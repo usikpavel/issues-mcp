@@ -1,10 +1,10 @@
-// Тесты модели представления просмотрщика. Запуск: node --test Tools/issues/Issues.Tests/view-model.test.js
+// Тесты модели представления просмотрщика. Запуск: node --test tests/Issues.Tests/view-model.test.js
 // Проверяем то, что нельзя увидеть глазами в браузере: дедупликацию, статус раздела, активные
 // деревья, семантику фильтров, сортировку и видимость подзадач.
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const VM = require('../Issues/wwwroot/view-model.js');
+const VM = require('../../src/Issues/wwwroot/view-model.js');
 
 function occ(treeId, queue, hash, modifiedAt, relativePath) {
   return {
