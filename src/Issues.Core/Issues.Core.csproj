@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Issues.Core</RootNamespace>
+    <AssemblyName>Issues.Core</AssemblyName>
+
+    <PackageId>Issues.Core</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>usikpavel</Authors>
+    <Description>Issue numbers, categories and file lookup for the issues-mcp tool.</Description>
+    <PackageTags>issues;issue-tracker;library</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/usikpavel/issues-mcp</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/usikpavel/issues-mcp</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.401" PrivateAssets="All" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

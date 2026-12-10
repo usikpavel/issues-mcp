@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Issues</title>
+  <link rel="stylesheet" href="bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="highlight/github-dark.min.css">
+</head>
+<body>
+<header class="appbar">
+  <div class="appbar-row">
+    <span id="brand" class="brand">Issues</span>
+    <span id="counter" class="badge text-bg-secondary" title="Issue number counter"
+          data-i18n-title="header.counter.title">—</span>
+    <div class="search-wrap">
+      <input id="search" class="form-control form-control-sm" type="search" autocomplete="off"
+             placeholder="Number or part of the title  (/ to focus)"
+             data-i18n-placeholder="header.search.placeholder"
+             aria-label="Search by number or title"
+             data-i18n-aria-label="header.search.aria">
+    </div>
+    <div id="statuses" class="statuses" role="group" aria-label="Queues (statuses)"
+         data-i18n-aria-label="header.queues.aria"></div>
+    <div class="btn-group btn-group-sm" role="group" aria-label="Task presets"
+         data-i18n-aria-label="header.presets.aria">
+      <button id="presetsBtn" class="btn btn-outline-primary dropdown-toggle" type="button"
+              data-bs-toggle="dropdown" data-i18n="header.presets.button">presets</button>
+      <ul id="presetsMenu" class="dropdown-menu"></ul>
+    </div>
+    <div id="categories" class="statuses categories" role="group" aria-label="Task categories"
+         data-i18n-aria-label="header.categories.aria"></div>
+    <div class="btn-group btn-group-sm" role="group" aria-label="Tree filter"
+         data-i18n-aria-label="header.trees.aria">
+      <button id="treesBtn" class="btn btn-outline-info dropdown-toggle" type="button"
+              data-bs-toggle="dropdown" data-bs-auto-close="outside"
+              data-i18n="header.trees.button">trees</button>
+      <div id="treesMenu" class="dropdown-menu p-2 filter-menu"></div>
+    </div>
+    <div class="btn-group btn-group-sm" role="group" aria-label="Branch filter"
+         data-i18n-aria-label="header.branches.aria">
+      <button id="branchesBtn" class="btn btn-outline-info dropdown-toggle" type="button"
+              data-bs-toggle="dropdown" data-bs-auto-close="outside"
+              data-i18n="header.branches.button">branches</button>
+      <div id="branchesMenu" class="dropdown-menu p-2 filter-menu"></div>
+    </div>
+    <button id="activeTree" class="btn btn-sm btn-outline-danger" type="button" aria-pressed="false"
+            title="Only issues that have their own worktree"
+            data-i18n-title="header.activeTree.title"
+            data-i18n="header.activeTree.button">own tree</button>
+    <div id="warningsWrap" class="dropdown" hidden>
+      <button id="warningsBtn" class="btn btn-sm btn-outline-warning dropdown-toggle" type="button"
+              data-bs-toggle="dropdown"><span data-i18n="header.warnings.button">warnings</span>
+        <span id="warningsCount" class="badge text-bg-warning">0</span></button>
+      <div id="warningsMenu" class="dropdown-menu dropdown-menu-end p-2 warnings-menu"></div>
+    </div>
+    <button id="lang" class="btn btn-sm btn-outline-light ms-auto" type="button"
+            title="Switch to Russian" aria-label="Interface language">EN</button>
+  </div>
+  <div class="appbar-row chips-row">
+    <div id="chips" class="chips"></div>
+    <span class="spacer"></span>
+    <span id="summary" class="summary" data-i18n="header.summary.loading">Loading…</span>
+  </div>
+</header>
+
+<div id="workspace" class="workspace">
+  <aside class="listpane">
+    <div class="list-head">
+      <div class="btn-group btn-group-sm" role="group" aria-label="Task sorting"
+           data-i18n-aria-label="list.sort.aria">
+        <button id="sortBtn" class="btn btn-outline-primary dropdown-toggle" type="button"
+                data-bs-toggle="dropdown">by number ↑</button>
+        <ul id="sortMenu" class="dropdown-menu dropdown-menu-end"></ul>
+      </div>
+      <div class="btn-group btn-group-sm" role="group" aria-label="List view"
+           data-i18n-aria-label="list.view.aria">
+        <button id="viewBtn" class="btn btn-outline-primary dropdown-toggle" type="button"
+                data-bs-toggle="dropdown" data-bs-auto-close="outside"
+                title="Group the task list" data-i18n-title="list.view.title"
+                aria-label="Task grouping" data-i18n-aria-label="list.view.ariaLabel"
+                data-i18n="list.view.button">groups</button>
+        <div id="viewMenu" class="dropdown-menu dropdown-menu-end p-2"></div>
+      </div>
+      <button id="density" class="btn btn-sm btn-outline-secondary" type="button" aria-pressed="true"
+              title="Row density: compact / cozy" data-i18n-title="list.density.title"
+              data-i18n="list.density.compact">compact</button>
+    </div>
+    <div id="tree" class="tree" role="tree" aria-label="Tasks"
+         data-i18n-aria-label="list.tree.aria" tabindex="0">
+      <div class="empty" data-i18n="list.loading">Loading…</div>
+    </div>
+  </aside>
+  <div id="splitter" class="splitter" role="separator" aria-orientation="vertical" tabindex="0"
+       title="Drag to change the width; double-click to reset"
+       data-i18n-title="splitter.title"></div>
+  <section class="reader">
+    <div class="reader-head">
+      <div class="reader-info">
+        <div id="crumbs" class="crumbs" data-i18n="reader.empty">Select a task on the left.</div>
+        <div id="meta" class="meta"></div>
+      </div>
+      <div class="reader-actions">
+        <button id="copyPath" class="btn btn-sm btn-outline-secondary" type="button" disabled
+                title="Copy the file path" data-i18n-title="reader.copy.title"
+                data-i18n="reader.copy.button">path</button>
+        <button id="openEditor" class="btn btn-sm btn-primary" type="button" disabled
+                title="Open in editor (Ctrl+Enter)" data-i18n-title="reader.open.title"
+                data-i18n="reader.open.button">open in editor</button>
+      </div>
+    </div>
+    <article id="content" class="content markup"></article>
+  </section>
+</div>
+
+<div id="toasts" class="toasts" aria-live="polite" aria-atomic="true"></div>
+<script src="bootstrap/bootstrap.bundle.min.js"></script>
+<script src="highlight/highlight.min.js"></script>
+<script src="i18n.js"></script>
+<script src="view-model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

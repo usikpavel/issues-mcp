@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/Issues.Core/Issues.Core.csproj" />
+  <Project Path="src/Issues/Issues.csproj" />
+  <Project Path="tests/Issues.Tests/Issues.Tests.csproj" />
+</Solution>
