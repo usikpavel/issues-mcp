@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 — 2026-12-11
+
+- Use absolute image and link URLs in the README so NuGet renders the screenshot, badges and links.
+
 ## 0.1.1 — 2026-12-11
 
 - Add the `mcp-name` marker to the README so the MCP Registry can verify package ownership.

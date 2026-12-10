@@ -2,20 +2,20 @@
 
 [![nuget](https://img.shields.io/nuget/v/IssuesMcp)](https://www.nuget.org/packages/IssuesMcp)
 ![OS](https://img.shields.io/badge/OS-Windows%20%7C%20Linux-blue)
-[![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![license](https://img.shields.io/badge/license-MIT-green)](https://github.com/usikpavel/issues-mcp/blob/v0.1.2/LICENSE)
 
-[English](README.md) | **Русский**
+[English](https://github.com/usikpavel/issues-mcp/blob/v0.1.2/README.md) | **Русский**
 
 Очередь задач, которая живёт в вашем git-репозитории: .NET-инструмент и MCP-сервер для агентов.
 Задачи — обычные markdown-файлы в `Issues/`, рядом с кодом. Инструмент находит и читает их по номеру
 во всех git-деревьях и ветках, переносит между очередями, показывает локальный просмотрщик и работает
 с MCP-клиентами. Внешнего сервиса нет.
 
-[![Просмотрщик задач](assets/issues-ui.png)](assets/issues-ui.png)
+[![Просмотрщик задач](https://raw.githubusercontent.com/usikpavel/issues-mcp/v0.1.2/assets/issues-ui.png)](https://raw.githubusercontent.com/usikpavel/issues-mcp/v0.1.2/assets/issues-ui.png)
 
 *Нажмите на картинку, чтобы открыть скриншот в полном размере.*
 
-> **Статус: 0.1.1.** До 1.0 команды и имена инструментов могут меняться.
+> **Статус: 0.1.2.** До 1.0 команды и имена инструментов могут меняться.
 
 Используется в [Solo .NET Harness](https://github.com/usikpavel/solo-dotnet-harness) — рабочем месте
 для solo .NET-разработчика.
@@ -108,13 +108,13 @@ issues ui                                  # все задачи из всех �
 ### dnx (разовый запуск)
 
 ```bash
-dnx IssuesMcp@0.1.1 --yes --version
+dnx IssuesMcp@0.1.2 --yes --version
 ```
 
 ### Глобальный инструмент
 
 ```bash
-dotnet tool install -g IssuesMcp --version 0.1.1
+dotnet tool install -g IssuesMcp --version 0.1.2
 issues --version
 ```
 
@@ -122,7 +122,7 @@ issues --version
 
 ```bash
 dotnet new tool-manifest
-dotnet tool install IssuesMcp --version 0.1.1
+dotnet tool install IssuesMcp --version 0.1.2
 dotnet tool restore
 dotnet tool run issues --version
 ```
@@ -231,7 +231,7 @@ dotnet tool run issues --version
   "mcpServers": {
     "issues": {
       "command": "dnx",
-      "args": ["IssuesMcp@0.1.1", "--yes", "mcp"],
+      "args": ["IssuesMcp@0.1.2", "--yes", "mcp"],
       "env": { "ISSUES_REPO": "D:\\work\\my-repo" }
     }
   }
@@ -280,4 +280,4 @@ node --test tests/Issues.Tests/view-model.test.js
 
 ## Лицензия
 
-MIT. См. [LICENSE](LICENSE).
+MIT. См. [LICENSE](https://github.com/usikpavel/issues-mcp/blob/v0.1.2/LICENSE).
