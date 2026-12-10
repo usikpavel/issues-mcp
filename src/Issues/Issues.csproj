@@ -12,7 +12,7 @@
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>issues</ToolCommandName>
     <PackageId>IssuesMcp</PackageId>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Authors>usikpavel</Authors>
     <Description>Issue queue for a git repository: read, search, move and review tasks, with a local viewer and an MCP server for AI agents.</Description>
     <PackageTags>issues;issue-tracker;dotnet-tool;mcp;mcp-server;ai-agents;markdown;git</PackageTags>

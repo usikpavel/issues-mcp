@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 — 2026-12-11
+
+- Add the `mcp-name` marker to the README so the MCP Registry can verify package ownership.
+- Shorten the MCP server description to fit the registry limit.
+
 ## 0.1.0 — 2026-12-10
 
 - First public release: the `issues` CLI, the local viewer and the MCP server.

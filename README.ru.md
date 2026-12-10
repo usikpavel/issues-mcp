@@ -15,7 +15,7 @@ git-деревьями и ветками, находит и читает по н
 
 *Нажмите на картинку, чтобы открыть скриншот в полном размере.*
 
-> **Статус: 0.1.0.** До 1.0 команды и имена инструментов могут меняться.
+> **Статус: 0.1.1.** До 1.0 команды и имена инструментов могут меняться.
 
 Используется в [Solo .NET Harness](https://github.com/usikpavel/solo-dotnet-harness) — рабочем месте
 для solo .NET-разработчика.
@@ -44,13 +44,13 @@ git-деревьями и ветками, находит и читает по н
 ### dnx (разовый запуск)
 
 ```bash
-dnx IssuesMcp@0.1.0 --yes --version
+dnx IssuesMcp@0.1.1 --yes --version
 ```
 
 ### Глобальный инструмент
 
 ```bash
-dotnet tool install -g IssuesMcp --version 0.1.0
+dotnet tool install -g IssuesMcp --version 0.1.1
 issues --version
 ```
 
@@ -58,7 +58,7 @@ issues --version
 
 ```bash
 dotnet new tool-manifest
-dotnet tool install IssuesMcp --version 0.1.0
+dotnet tool install IssuesMcp --version 0.1.1
 dotnet tool restore
 dotnet tool run issues --version
 ```
@@ -176,7 +176,7 @@ issues ui --port 9181
   "mcpServers": {
     "issues": {
       "command": "dnx",
-      "args": ["IssuesMcp@0.1.0", "--yes", "mcp"],
+      "args": ["IssuesMcp@0.1.1", "--yes", "mcp"],
       "env": { "ISSUES_REPO": "D:\\work\\my-repo" }
     }
   }
