@@ -8,7 +8,7 @@ public sealed record MissingSlice(string ParentPath, string Id);
 
 /// <summary>
 /// План задачи: строка таблицы «Порядок выполнения» с номером `NNN.M` — это подзадача, у неё должен быть
-/// файл в дереве. Иначе работа может быть сделана без файла задачи (случай 186.3.1).
+/// файл в дереве. Иначе работа может быть сделана без файла задачи.
 /// </summary>
 public static partial class PlanSlices
 {
