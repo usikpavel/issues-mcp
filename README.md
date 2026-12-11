@@ -19,8 +19,7 @@ There is no external service.
 
 > **Status: 0.1.2.** Commands and tool names may change before 1.0.
 
-Used by [Solo .NET Harness](https://github.com/usikpavel/solo-dotnet-harness) — a repository workplace
-for a solo .NET developer.
+> **Used by [Solo .NET Harness](https://github.com/usikpavel/solo-dotnet-harness); its [`issues` skill](https://github.com/usikpavel/solo-dotnet-harness/blob/main/Skills/issues/SKILL.md) sets the workflow for this tool: when to create a task, how to describe it, queues, and the review gate.**
 
 ## Why it exists
 
