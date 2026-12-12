@@ -10,10 +10,10 @@
 
 An issue queue that lives in your git repository: a .NET tool and an MCP server for AI agents. Tasks
 are plain markdown files in `Issues/`, next to the code. The tool finds and reads them by number across
-git worktrees and branches, moves them between queues, shows a local viewer and talks to MCP clients.
+git worktrees and branches, moves them between queues, shows a local dashboard and talks to MCP clients.
 There is no external service.
 
-[![Issues viewer](https://raw.githubusercontent.com/usikpavel/issues-mcp/v0.1.2/assets/issues-ui.png)](https://raw.githubusercontent.com/usikpavel/issues-mcp/v0.1.2/assets/issues-ui.png)
+[![Issues dashboard](https://raw.githubusercontent.com/usikpavel/issues-mcp/v0.1.2/assets/issues-ui.png)](https://raw.githubusercontent.com/usikpavel/issues-mcp/v0.1.2/assets/issues-ui.png)
 
 *Click the image to open the full-size screenshot.*
 
@@ -61,7 +61,7 @@ consistent.
   working copy.
 - **A guard against stale moves.** `move` accepts `--expected-hash`. If the file changed after the agent
   read it, the move is refused with exit code 4 instead of overwriting the newer version.
-- **One page for the whole queue.** `issues ui` shows tasks from all worktrees on a local read-only
+- **Dashboard.** `issues ui` shows tasks from all worktrees on a local read-only
   page: queues, categories, search and keyboard navigation. It binds to `127.0.0.1`, works offline and
   never writes to `Issues/`.
 - **A check for CI.** `issues status --strict` exits with code 1 when a task is marked ready
@@ -87,7 +87,7 @@ issues ui                                  # every task from every worktree, rea
 - **You need a tracker for people outside the repository.** Notifications, sprint boards, assigning
   work, permissions, time tracking, search across repositories — GitHub Issues, Linear or Jira are the
   right tools. issues-mcp does not try to be one.
-- **Non-developers must see the tasks.** They would need a git client or the local viewer; there is no
+- **Non-developers must see the tasks.** They would need a git client or the local dashboard; there is no
   shared web service.
 - **You work alone in one folder, without worktrees or agents.** Plain markdown and your editor are
   enough. The tool becomes useful when copies, numbers and parallel work multiply.
@@ -97,7 +97,7 @@ issues ui                                  # every task from every worktree, rea
 
 ## Requirements
 
-- .NET 10 SDK or runtime. The viewer uses the ASP.NET Core shared framework; the SDK includes it.
+- .NET 10 SDK or runtime. The dashboard uses the ASP.NET Core shared framework; the SDK includes it.
 - `git` on `PATH`.
 - A git repository with `Issues/` queues (see the layout below). The repository root is found by
   `AGENTS.md`, or passed with `--repo` / `ISSUES_REPO`.
@@ -169,7 +169,7 @@ Subtasks live in a folder named after the task: `Issues/In Progress/042/042.1. T
 | `issues move <n> --tree <tree> --to <queue>` | Move one task file with `git mv` and one commit. |
 | `issues review <n> --tree <tree> [--note <text>]` | Add the ready marker, move to `Review`, commit and check strict. |
 | `issues index [--json]` | Index tasks across all worktrees. |
-| `issues ui [--port 9181] [--no-browser]` | Local read-only task viewer. |
+| `issues ui [--port 9181] [--no-browser]` | Local read-only dashboard. |
 | `issues mcp [--http [--port 9180]] [--repo <path>]` | MCP server over stdio or HTTP. |
 
 Common options: `--repo <path>` (repository root), `--tree <tree>` (`default`, a worktree folder or a
@@ -210,10 +210,10 @@ folder. When a number exists in several worktrees, `show` exits with code `3` an
 commits the file, moves it to `Review` and prints the `status --strict` result. It is the one-command way
 to hand a task to review.
 
-## Viewer
+## Dashboard
 
 `issues ui` binds Kestrel to `127.0.0.1` only and shows tasks from all git worktrees. It is read-only:
-the viewer never writes to `Issues/`. The default port is `9181`; the page polls `/api/index` every two
+the dashboard never writes to `Issues/`. The default port is `9181`; the page polls `/api/index` every two
 seconds with `If-None-Match` and gets `304` when nothing changed. The interface is English or Russian;
 the `RU`/`EN` button remembers the choice.
 
@@ -242,7 +242,7 @@ With a global tool, set `command` to `issues` and `args` to `["mcp"]`. With a lo
 `dotnet`, `["tool", "run", "issues", "mcp"]`.
 
 The server also speaks streamable HTTP: `issues mcp --http [--port 9180]` serves the same tools on
-`http://127.0.0.1:9180/mcp`. Loopback only, no TLS and no auth, like the viewer; stdio stays the
+`http://127.0.0.1:9180/mcp`. Loopback only, no TLS and no auth, like the dashboard; stdio stays the
 default.
 
 The server exposes `issues_*` tools: `issues_trees`, `issues_list`, `issues_show`, `issues_check`,
@@ -261,7 +261,7 @@ dotnet tool update -g IssuesMcp
 dotnet tool uninstall -g IssuesMcp
 ```
 
-After updating a running viewer or MCP server, restart it: the process keeps the old version.
+After updating a running dashboard or MCP server, restart it: the process keeps the old version.
 
 ## Build from source
 
