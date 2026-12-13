@@ -6,20 +6,20 @@
 
 [![nuget](https://img.shields.io/nuget/v/IssuesMcp)](https://www.nuget.org/packages/IssuesMcp)
 ![OS](https://img.shields.io/badge/OS-Windows%20%7C%20Linux-blue)
-[![license](https://img.shields.io/badge/license-MIT-green)](https://github.com/usikpavel/issues-mcp/blob/v0.1.2/LICENSE)
+[![license](https://img.shields.io/badge/license-MIT-green)](https://github.com/usikpavel/issues-mcp/blob/v0.1.3/LICENSE)
 
-**English** | [Русский](https://github.com/usikpavel/issues-mcp/blob/v0.1.2/README.ru.md)
+**English** | [Русский](https://github.com/usikpavel/issues-mcp/blob/v0.1.3/README.ru.md)
 
 An issue queue that lives in your git repository: a .NET tool and an MCP server for AI agents. Tasks
 are plain markdown files in `Issues/`, next to the code. The tool finds and reads them by number across
 git worktrees and branches, moves them between queues, shows a local dashboard and talks to MCP clients.
 There is no external service.
 
-[![Issues dashboard](https://raw.githubusercontent.com/usikpavel/issues-mcp/v0.1.2/assets/issues-ui.png)](https://raw.githubusercontent.com/usikpavel/issues-mcp/v0.1.2/assets/issues-ui.png)
+[![Issues dashboard](https://raw.githubusercontent.com/usikpavel/issues-mcp/v0.1.3/assets/issues-ui.png)](https://raw.githubusercontent.com/usikpavel/issues-mcp/v0.1.3/assets/issues-ui.png)
 
 *Click the image to open the full-size screenshot.*
 
-> **Status: 0.1.2.** Commands and tool names may change before 1.0.
+> **Status: 0.1.3.** Commands and tool names may change before 1.0.
 
 > **Used by [Solo .NET Harness](https://github.com/usikpavel/solo-dotnet-harness); its [`issues` skill](https://github.com/usikpavel/solo-dotnet-harness/blob/main/Skills/issues/SKILL.md) sets the workflow for this tool: when to create a task, how to describe it, queues, and the review gate.**
 
@@ -110,13 +110,13 @@ issues ui                                  # every task from every worktree, rea
 ### dnx (one-off)
 
 ```bash
-dnx IssuesMcp@0.1.2 --yes --version
+dnx IssuesMcp@0.1.3 --yes --version
 ```
 
 ### Global tool
 
 ```bash
-dotnet tool install -g IssuesMcp --version 0.1.2
+dotnet tool install -g IssuesMcp --version 0.1.3
 issues --version
 ```
 
@@ -124,7 +124,7 @@ issues --version
 
 ```bash
 dotnet new tool-manifest
-dotnet tool install IssuesMcp --version 0.1.2
+dotnet tool install IssuesMcp --version 0.1.3
 dotnet tool restore
 dotnet tool run issues --version
 ```
@@ -233,7 +233,7 @@ environment variable.
   "mcpServers": {
     "issues": {
       "command": "dnx",
-      "args": ["IssuesMcp@0.1.2", "--yes", "mcp"],
+      "args": ["IssuesMcp@0.1.3", "--yes", "mcp"],
       "env": { "ISSUES_REPO": "D:\\work\\my-repo" }
     }
   }
@@ -281,4 +281,4 @@ node --test tests/Issues.Tests/view-model.test.js
 
 ## License
 
-MIT. See [LICENSE](https://github.com/usikpavel/issues-mcp/blob/v0.1.2/LICENSE).
+MIT. See [LICENSE](https://github.com/usikpavel/issues-mcp/blob/v0.1.3/LICENSE).
