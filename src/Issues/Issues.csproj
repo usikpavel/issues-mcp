@@ -14,7 +14,7 @@
     <PackageId>IssuesMcp</PackageId>
     <Version>0.1.2</Version>
     <Authors>usikpavel</Authors>
-    <Description>Compact simple md-based MCP issue tracker, like Jira for your agent.</Description>
+    <Description>Compact md-based MCP issue tracker, like Jira for your agent.</Description>
     <PackageTags>issues;issue-tracker;dotnet-tool;mcp;mcp-server;ai-agents;markdown;git</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>

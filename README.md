@@ -1,6 +1,6 @@
 # issues-mcp
 
-**Compact simple md-based MCP issue tracker, like Jira for your agent.**
+**Compact md-based MCP issue tracker, like Jira for your agent.**
 
 <!-- mcp-name: io.github.usikpavel/issues-mcp -->
 
