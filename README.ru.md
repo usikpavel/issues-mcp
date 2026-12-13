@@ -1,6 +1,6 @@
 # issues-mcp
 
-**Компактный и простой MCP-трекер задач на markdown — как Jira для вашего агента.**
+**Компактный и простой MCP-трекер задач на md-файлах — как Jira для вашего агента.**
 
 [![nuget](https://img.shields.io/nuget/v/IssuesMcp)](https://www.nuget.org/packages/IssuesMcp)
 ![OS](https://img.shields.io/badge/OS-Windows%20%7C%20Linux-blue)
