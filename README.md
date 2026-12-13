@@ -1,5 +1,7 @@
 # issues-mcp
 
+**Compact simple md-based MCP issue tracker, like Jira for your agent.**
+
 <!-- mcp-name: io.github.usikpavel/issues-mcp -->
 
 [![nuget](https://img.shields.io/nuget/v/IssuesMcp)](https://www.nuget.org/packages/IssuesMcp)
