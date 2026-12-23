@@ -23,6 +23,8 @@ There is no external service.
 
 > **Used by [Solo .NET Harness](https://github.com/usikpavel/solo-dotnet-harness); its [`issues` skill](https://github.com/usikpavel/solo-dotnet-harness/blob/main/Skills/issues/SKILL.md) sets the workflow for this tool: when to create a task, how to describe it, queues, and the review gate.**
 
+> **Used by [issue-worktree](https://github.com/usikpavel/issue-worktree) through the `Issues.Core` library.**
+
 ## What is issues-mcp?
 
 issues-mcp is a CLI and MCP server for task files in `Issues/`: it keeps them consistent across git

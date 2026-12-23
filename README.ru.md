@@ -21,6 +21,8 @@
 
 > **Используется в [Solo .NET Harness](https://github.com/usikpavel/solo-dotnet-harness); [навык `issues`](https://github.com/usikpavel/solo-dotnet-harness/blob/main/Skills/issues/SKILL.md) задаёт порядок работы с инструментом: когда заводить задачу, как её описывать, очереди и ревью-гейт.**
 
+> **Используется в [issue-worktree](https://github.com/usikpavel/issue-worktree) через библиотеку `Issues.Core`.**
+
 ## Что такое issues-mcp?
 
 `issues-mcp` — это CLI и MCP-сервер для файлов задач в `Issues/`: он держит их согласованными между
