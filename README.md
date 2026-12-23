@@ -23,10 +23,11 @@ There is no external service.
 
 > **Used by [Solo .NET Harness](https://github.com/usikpavel/solo-dotnet-harness); its [`issues` skill](https://github.com/usikpavel/solo-dotnet-harness/blob/main/Skills/issues/SKILL.md) sets the workflow for this tool: when to create a task, how to describe it, queues, and the review gate.**
 
-## Why it exists
+## What is issues-mcp?
 
-The tool is for a developer who keeps tasks as text, works in git worktrees, and often hands work to an
-AI agent.
+issues-mcp is a CLI and MCP server for task files in `Issues/`: it keeps them consistent across git
+worktrees and agents. It is for a developer who keeps tasks as text, works in git worktrees, and often
+hands work to an AI agent.
 
 A task tracker usually lives in another service. The code is in git; the task is in a browser tab. You
 copy the task into the agent chat, and after a new chat the agent no longer knows which branch,
@@ -46,7 +47,7 @@ picture:
 issues-mcp closes these gaps without adding a server. It does not replace the files; it keeps them
 consistent.
 
-## What becomes easier
+## Key Features
 
 - **One number for all worktrees.** `issues counter reserve` takes the next number under a lock, writes
   `Issues/COUNTER.md` and commits it to `dev`. Two agents in two worktrees cannot get the same number.
@@ -72,7 +73,7 @@ consistent.
 - **No lock-in.** The tasks are plain markdown; the tool only reads and moves them. Uninstall it, and
   the files, history and links still work in git and on GitHub.
 
-## A typical loop
+## Examples
 
 ```bash
 issues counter reserve                     # 42 — once for all worktrees
@@ -84,7 +85,7 @@ issues review 42 --tree 42                 # ready marker, move to Review, commi
 issues ui                                  # every task from every worktree, read-only
 ```
 
-## When it is not a fit
+## When not to use it
 
 - **You need a tracker for people outside the repository.** Notifications, sprint boards, assigning
   work, permissions, time tracking, search across repositories — GitHub Issues, Linear or Jira are the
@@ -105,7 +106,7 @@ issues ui                                  # every task from every worktree, rea
   `AGENTS.md`, or passed with `--repo` / `ISSUES_REPO`.
 - A `dev` branch. `counter` writes and commits `Issues/COUNTER.md` to it.
 
-## Install
+## Installation
 
 ### dnx (one-off)
 
@@ -131,7 +132,7 @@ dotnet tool run issues --version
 
 The package is also an MCP server: `PackageType=McpServer`, `.mcp/server.json` is inside the package.
 
-## Repository layout
+## Repository structure
 
 ```text
 <repo>/
