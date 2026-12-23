@@ -17,8 +17,6 @@ There is no external service.
 
 [![Issues dashboard](https://raw.githubusercontent.com/usikpavel/issues-mcp/v0.1.3/assets/issues-ui.png)](https://raw.githubusercontent.com/usikpavel/issues-mcp/v0.1.3/assets/issues-ui.png)
 
-*Click the image to open the full-size screenshot.*
-
 > **Status: 0.1.3.** Commands and tool names may change before 1.0.
 
 > **Used by [Solo .NET Harness](https://github.com/usikpavel/solo-dotnet-harness); its [`issues` skill](https://github.com/usikpavel/solo-dotnet-harness/blob/main/Skills/issues/SKILL.md) sets the workflow for this tool: when to create a task, how to describe it, queues, and the review gate.**

@@ -15,8 +15,6 @@
 
 [![Дашборд задач](https://raw.githubusercontent.com/usikpavel/issues-mcp/v0.1.3/assets/issues-ui.png)](https://raw.githubusercontent.com/usikpavel/issues-mcp/v0.1.3/assets/issues-ui.png)
 
-*Нажмите на картинку, чтобы открыть скриншот в полном размере.*
-
 > **Статус: 0.1.3.** До 1.0 команды и имена инструментов могут меняться.
 
 > **Используется в [Solo .NET Harness](https://github.com/usikpavel/solo-dotnet-harness); [навык `issues`](https://github.com/usikpavel/solo-dotnet-harness/blob/main/Skills/issues/SKILL.md) задаёт порядок работы с инструментом: когда заводить задачу, как её описывать, очереди и ревью-гейт.**
