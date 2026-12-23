@@ -35,6 +35,30 @@ public sealed class CounterReserverTests
     }
 
     [Test]
+    public async Task Reserve_Uses_Base_Branch_From_Harness_Json()
+    {
+        using var repo = CreateRepo("master", baseBranch: "master");
+
+        var change = CounterReserver.Reserve(repo.Root);
+
+        await Assert.That(change.Branch).IsEqualTo("master");
+        await Assert.That(ReadCounter(repo.Root)).IsEqualTo(102);
+        await Assert.That(repo.GitOutput("status", "--porcelain").Trim()).IsEqualTo(string.Empty);
+    }
+
+    [Test]
+    public async Task Set_Uses_Base_Branch_From_Harness_Json()
+    {
+        using var repo = CreateRepo("master", baseBranch: "master");
+
+        var change = CounterReserver.Set(repo.Root, 150);
+
+        await Assert.That(change.Number).IsEqualTo(150);
+        await Assert.That(change.Commit).IsNotNull();
+        await Assert.That(ReadCounter(repo.Root)).IsEqualTo(150);
+    }
+
+    [Test]
     public async Task Parallel_Reserves_Give_Different_Numbers()
     {
         using var repo = CreateRepo();
@@ -128,12 +152,19 @@ public sealed class CounterReserverTests
         await Assert.That(state.Next).IsEqualTo(151);
     }
 
-    private static TempGitRepo CreateRepo(string branch = "dev")
+    private static TempGitRepo CreateRepo(string branch = "dev", string? baseBranch = null)
     {
         var repo = new TempGitRepo(branch);
         repo.Write("Issues/COUNTER.md", CounterContent);
         repo.Write("Issues/Backlog/100. Feat - example.md", "# 100. Feat — example\n\nтекст\n");
         repo.Write("Issues/Backlog/101. Feat - other.md", "# 101. Feat — other\n");
+        if (baseBranch is not null)
+        {
+            repo.Write(
+                ".solodotnetharness/harness.json",
+                "{ \"baseBranch\": \"" + baseBranch + "\" }");
+        }
+
         repo.Commit("init");
         return repo;
     }

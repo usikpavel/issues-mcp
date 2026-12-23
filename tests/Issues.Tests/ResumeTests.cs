@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using Issues.Common;
 using Issues.Core.Features.Locate;
 using Issues.Features.Index;
 using Issues.Features.Resume;
@@ -26,6 +27,20 @@ public sealed class ResumeTests
         await Assert.That(passport.Occurrences.Count).IsEqualTo(2);
         await Assert.That(passport.Occurrences[0].Queue).IsEqualTo("In Progress");
         await Assert.That(passport.Path).IsEqualTo("Issues/In Progress/100. Feat - example.md");
+    }
+
+    [Test]
+    public async Task Passport_Uses_Base_Branch_From_Harness_Json()
+    {
+        using var repo = CreateRepo(branch: "master", baseBranch: "master");
+        AddWorktreeCopy(repo);
+
+        var passport = Passport(repo);
+        var code = Run(repo.Root, "100", json: false, full: false, out var output, out _);
+
+        await Assert.That(passport.BaseBranch).IsEqualTo("master");
+        await Assert.That(code).IsEqualTo(0);
+        await Assert.That(output).Contains("vs master");
     }
 
     [Test]
@@ -204,7 +219,7 @@ public sealed class ResumeTests
     private static TaskPassport Passport(TempGitRepo repo, bool full = false)
     {
         var index = IssueIndexBuilder.Build(repo.Root);
-        return TaskPassportBuilder.Build(index, IssueId.Parse("100"), full)!;
+        return TaskPassportBuilder.Build(index, IssueId.Parse("100"), full, BaseBranchResolver.Resolve(repo.Root))!;
     }
 
     private static int Run(string repoRoot, string number, bool json, bool full, out string output, out string error)
@@ -242,12 +257,19 @@ public sealed class ResumeTests
         }
     }
 
-    private static TempGitRepo CreateRepo()
+    private static TempGitRepo CreateRepo(string branch = "dev", string? baseBranch = null)
     {
-        var repo = new TempGitRepo("dev");
+        var repo = new TempGitRepo(branch);
         repo.Write("Issues/COUNTER.md", Counter);
         repo.Write("Issues/Backlog/100. Feat - example.md", "# 100. Feat — example\n\nтекст\n");
         repo.Write("Issues/Backlog/100/100.1. Sub.md", "# 100.1. Sub\n");
+        if (baseBranch is not null)
+        {
+            repo.Write(
+                ".solodotnetharness/harness.json",
+                "{ \"baseBranch\": \"" + baseBranch + "\" }");
+        }
+
         repo.Commit("init");
         return repo;
     }

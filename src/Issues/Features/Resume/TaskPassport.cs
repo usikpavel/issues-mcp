@@ -28,7 +28,7 @@ public sealed record PassportWarning(string Kind, string Message, string? Tree, 
 public sealed record PassportCommit(string Hash, string Subject);
 
 /// <summary>
-/// Паспорт задачи: где лежит, какая ветка, насколько ушла от `dev`, коммиты задачи и правки `Issues/`.
+/// Паспорт задачи: где лежит, какая ветка, насколько ушла от базовой ветки, коммиты задачи и правки `Issues/`.
 /// Текст задачи не содержит — только путь.
 /// </summary>
 public sealed record TaskPassport(
@@ -37,6 +37,7 @@ public sealed record TaskPassport(
     string Category,
     string? Tree,
     string? Branch,
+    string BaseBranch,
     int? Ahead,
     int? Behind,
     IReadOnlyList<PassportOccurrence> Occurrences,
@@ -112,6 +113,7 @@ public static class TaskPassportBuilder
             issue.Category,
             tree?.Id,
             tree?.Branch,
+            baseBranch,
             ahead,
             behind,
             ordered.Select(occurrence => new PassportOccurrence(

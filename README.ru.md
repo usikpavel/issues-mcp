@@ -93,8 +93,8 @@ issues ui                                  # все задачи из всех �
 - **Работа идёт в одном каталоге, без деревьев и агентов.** Обычного markdown и редактора
   достаточно. Инструмент становится полезен, когда копий, номеров и параллельной работы становится
   много.
-- **В репозитории нет ветки `dev`.** `counter reserve` коммитит `COUNTER.md` в `dev`, там и хранится
-  номер. В репозитории с одной веткой `counter reserve` не заработает.
+- **В репозитории нет ветки `dev` и не задана `baseBranch`.** По умолчанию база — `dev`; для другой
+  ветки задайте `baseBranch` в `.solodotnetharness/harness.json`.
 - **Нужна проверенная поддержка macOS.** CI проверяет Windows и Linux; macOS пока не тестируется.
 
 ## Требования
@@ -103,7 +103,19 @@ issues ui                                  # все задачи из всех �
 - `git` в `PATH`.
 - Git-репозиторий с очередями `Issues/` (структура ниже). Корень ищется по `AGENTS.md` или задаётся
   через `--repo` / `ISSUES_REPO`.
-- Ветка `dev`. `counter` пишет и коммитит `Issues/COUNTER.md` в неё.
+- Базовая ветка: `dev` по умолчанию или `baseBranch` из `.solodotnetharness/harness.json`. `counter`
+  пишет и коммитит `Issues/COUNTER.md` в неё.
+
+## Базовая ветка
+
+`status`, `review`, `resume` и `counter` используют базовую ветку. По умолчанию это `dev`. Проект с
+другой базовой веткой (например, `master`) задаёт её в `.solodotnetharness/harness.json`:
+
+```json
+{ "baseBranch": "master" }
+```
+
+`issues status --base <branch>` перекрывает настройку на один вызов. Пустая `baseBranch` — ошибка.
 
 ## Установка
 
@@ -156,8 +168,8 @@ dotnet tool run issues --version
 | Команда | Что делает |
 |---|---|
 | `issues counter get` | Текущий счётчик и следующий номер (она же команда по умолчанию). |
-| `issues counter reserve` | Зарезервировать номер, записать и закоммитить `Issues/COUNTER.md` в `dev`. |
-| `issues counter set <n>` | Задать счётчик вручную в основном дереве на `dev`. |
+| `issues counter reserve` | Зарезервировать номер, записать и закоммитить `Issues/COUNTER.md` в базовую ветку. |
+| `issues counter set <n>` | Задать счётчик вручную в основном дереве на базовой ветке. |
 | `issues counter sync` | Поднять счётчик до максимального номера по всем деревьям. |
 | `issues status` | `In Progress`, `Review` и счётчик по git-истории. |
 | `issues status --json` | Машинный отчёт. |
@@ -175,7 +187,8 @@ dotnet tool run issues --version
 | `issues mcp [--http [--port 9180]] [--repo <path>]` | MCP-сервер по stdio или HTTP. |
 
 Общие опции: `--repo <path>` (корень репозитория), `--tree <tree>` (`default`, каталог worktree или
-полный путь), `--queue <queue>`, `--category <category>`, `--json` где поддерживается.
+полный путь), `--queue <queue>`, `--category <category>`, `--json` где поддерживается; `--base <branch>`
+(базовая ветка для `status`; по умолчанию — `baseBranch` из `harness.json`, иначе `dev`).
 
 ## Коды возврата
 

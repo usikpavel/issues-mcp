@@ -42,7 +42,8 @@ public static class ResumeCommands
             return 1;
         }
 
-        var passport = TaskPassportBuilder.Build(index, id, full);
+        var baseBranch = BaseBranchResolver.Resolve(repoRoot);
+        var passport = TaskPassportBuilder.Build(index, id, full, baseBranch);
         if (passport is null)
         {
             Console.Error.WriteLine($"issues: task {id.Normalized} not found in any worktree");
@@ -98,8 +99,8 @@ public static class ResumeCommands
 
     private static string AheadBehind(TaskPassport passport)
         => passport.Ahead is null
-            ? "vs dev: —"
-            : $"+{passport.Ahead}/−{passport.Behind} vs dev";
+            ? $"vs {passport.BaseBranch}: —"
+            : $"+{passport.Ahead}/−{passport.Behind} vs {passport.BaseBranch}";
 
     private static string Join(IEnumerable<string> items)
     {

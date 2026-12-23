@@ -54,12 +54,12 @@ static Command BuildCounterCommand()
 
     var reserve = new Command(
         "reserve",
-        "Reserve the next task number: max across worktrees + 1, write and commit COUNTER.md to dev.");
+        "Reserve the next task number: max across worktrees + 1, write and commit COUNTER.md to the base branch.");
     var reserveRepo = RepoOption();
     reserve.Options.Add(reserveRepo);
     reserve.SetAction(parse => CounterCommands.Reserve(RepoRootPath(parse.GetValue(reserveRepo))));
 
-    var set = new Command("set", "Set the counter manually in the main worktree on dev (counter recovery).");
+    var set = new Command("set", "Set the counter manually in the main worktree on the base branch (counter recovery).");
     var numberArgument = new Argument<int>("number") { Description = "Last used task number." };
     var setRepo = RepoOption();
     set.Arguments.Add(numberArgument);
@@ -87,10 +87,9 @@ static Command BuildStatusCommand()
     {
         Description = "Repository root (default: upward from the exe directory to AGENTS.md).",
     };
-    var baseOption = new Option<string>("--base", "-b", "-Base")
+    var baseOption = new Option<string?>("--base", "-b", "-Base")
     {
-        Description = "Branch used to decide whether a task is merged (default dev).",
-        DefaultValueFactory = _ => "dev",
+        Description = "Branch used to decide whether a task is merged (default: baseBranch from harness.json, then dev).",
     };
 
     var jsonOption = new Option<bool>("--json") { Description = "Machine-readable report (queues, commits, counter)." };
@@ -107,7 +106,7 @@ static Command BuildStatusCommand()
     status.SetAction(parse =>
     {
         var repoRoot = RepoRootPath(parse.GetValue(repoOption));
-        var baseBranch = parse.GetValue(baseOption) ?? "dev";
+        var baseBranch = BaseBranchResolver.Resolve(repoRoot, parse.GetValue(baseOption));
         var issuesDir = Path.Combine(repoRoot, "Issues");
 
         var git = new GitClient(repoRoot).Read(baseBranch);
@@ -256,7 +255,7 @@ static Command BuildResumeCommand()
     var jsonOption = new Option<bool>("--json") { Description = "Machine-readable passport: R8 fields, parsed by ConvertFrom-Json." };
     var fullOption = new Option<bool>("--full")
     {
-        Description = "All task commits and git diff --stat from the merge-base with dev.",
+        Description = "All task commits and git diff --stat from the merge-base with the base branch.",
     };
     var idArgument = new Argument<string>("number")
     {

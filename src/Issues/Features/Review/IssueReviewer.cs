@@ -91,7 +91,7 @@ public static class IssueReviewer
     private static IReadOnlyList<string> StrictFailures(string treePath)
     {
         var issuesDir = Path.Combine(treePath, "Issues");
-        var git = new GitClient(treePath).Read("dev");
+        var git = new GitClient(treePath).Read(BaseBranchResolver.Resolve(treePath));
         var files = IssueScanner.Scan(issuesDir, InProgressQueue, git);
         return StatusReport.StrictFailures(files)
             .Select(file => file.RelativePath)

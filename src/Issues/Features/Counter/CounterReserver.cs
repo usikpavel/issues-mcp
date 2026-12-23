@@ -16,13 +16,12 @@ public sealed record CounterError(string Error);
 /// <summary>
 /// Централизованный счётчик номеров: файл один — `Issues/COUNTER.md` основного дерева, и чтение, и запись
 /// идут туда, из какого бы дерева ни вызвали. Номер выдаётся под межпроцессной блокировкой с учётом
-/// **всех** рабочих деревьев и сразу коммитится в `dev`; ветки задач `COUNTER.md` не трогают, поэтому
-/// при мерже нет конфликта по счётчику.
+/// **всех** рабочих деревьев и сразу коммитится в базовую ветку (`baseBranch` из `harness.json`, по
+/// умолчанию `dev`); ветки задач `COUNTER.md` не трогают, поэтому при мерже нет конфликта по счётчику.
 /// </summary>
 public static class CounterReserver
 {
     private const string CounterRelativePath = "Issues/COUNTER.md";
-    private const string BaseBranch = "dev";
     private static readonly TimeSpan LockTimeout = TimeSpan.FromSeconds(60);
 
     /// <summary>Выдаёт следующий номер: max(счётчик, максимум номеров во всех деревьях) + 1.</summary>
@@ -84,17 +83,18 @@ public static class CounterReserver
 
     /// <summary>
     /// Состояние под блокировкой: индекс пересобирается заново, чтобы видеть резерв, сделанный другим процессом,
-    /// пока мы ждали блокировку. Запись — только в основное дерево на `dev`: номер один на все ветки.
+    /// пока мы ждали блокировку. Запись — только в основное дерево на базовую ветку: номер один на все ветки.
     /// </summary>
     private static (IndexTree Tree, IssueIndex Index, CounterFile Counter) FreshState(string anyTreeRoot)
     {
         var index = IssueIndexBuilder.Build(anyTreeRoot);
         var tree = index.Trees.FirstOrDefault(item => item.IsDefault)
             ?? throw new InvalidOperationException("the repository has no main worktree (git worktree list is empty)");
-        if (!string.Equals(tree.Branch, BaseBranch, StringComparison.Ordinal))
+        var baseBranch = BaseBranchResolver.Resolve(tree.Path);
+        if (!string.Equals(tree.Branch, baseBranch, StringComparison.Ordinal))
         {
             throw new InvalidOperationException(
-                $"the counter can only be changed in the main worktree on branch «{BaseBranch}», "
+                $"the counter can only be changed in the main worktree on branch «{baseBranch}», "
                 + $"but worktree «{tree.Path}» is on branch «{tree.Branch}»");
         }
 

@@ -94,8 +94,8 @@ issues ui                                  # every task from every worktree, rea
   shared web service.
 - **You work alone in one folder, without worktrees or agents.** Plain markdown and your editor are
   enough. The tool becomes useful when copies, numbers and parallel work multiply.
-- **Your repository has no `dev` branch.** `counter reserve` commits `COUNTER.md` to `dev`, and that is
-  where the number is kept. On a single-branch repository `counter reserve` will not work.
+- **Your repository has no `dev` branch and no `baseBranch` setting.** The base branch is `dev` by
+  default; set `baseBranch` in `.solodotnetharness/harness.json` to use another branch.
 - **You need tested macOS support.** CI covers Windows and Linux; macOS is not tested yet.
 
 ## Requirements
@@ -104,7 +104,19 @@ issues ui                                  # every task from every worktree, rea
 - `git` on `PATH`.
 - A git repository with `Issues/` queues (see the layout below). The repository root is found by
   `AGENTS.md`, or passed with `--repo` / `ISSUES_REPO`.
-- A `dev` branch. `counter` writes and commits `Issues/COUNTER.md` to it.
+- A base branch: `dev` by default, or `baseBranch` from `.solodotnetharness/harness.json`. `counter`
+  writes and commits `Issues/COUNTER.md` to it.
+
+## Base branch
+
+`status`, `review`, `resume` and `counter` use the base branch. By default it is `dev`. A project with
+another base branch (for example `master`) sets it in `.solodotnetharness/harness.json`:
+
+```json
+{ "baseBranch": "master" }
+```
+
+`issues status --base <branch>` overrides the setting for one call. An empty `baseBranch` is an error.
 
 ## Installation
 
@@ -157,8 +169,8 @@ Subtasks live in a folder named after the task: `Issues/In Progress/042/042.1. T
 | Command | What it does |
 |---|---|
 | `issues counter get` | Current counter and the next number (also the default command). |
-| `issues counter reserve` | Reserve the next number, write and commit `Issues/COUNTER.md` to `dev`. |
-| `issues counter set <n>` | Set the counter manually in the main worktree on `dev`. |
+| `issues counter reserve` | Reserve the next number, write and commit `Issues/COUNTER.md` to the base branch. |
+| `issues counter set <n>` | Set the counter manually in the main worktree on the base branch. |
 | `issues counter sync` | Raise the counter to the maximum task number in all worktrees. |
 | `issues status` | `In Progress`, `Review` and the counter from git history. |
 | `issues status --json` | Machine-readable report. |
@@ -176,7 +188,8 @@ Subtasks live in a folder named after the task: `Issues/In Progress/042/042.1. T
 | `issues mcp [--http [--port 9180]] [--repo <path>]` | MCP server over stdio or HTTP. |
 
 Common options: `--repo <path>` (repository root), `--tree <tree>` (`default`, a worktree folder or a
-full path), `--queue <queue>`, `--category <category>`, `--json` where supported.
+full path), `--queue <queue>`, `--category <category>`, `--json` where supported; `--base <branch>`
+(base branch for `status`; default: `baseBranch` from `harness.json`, then `dev`).
 
 ## Exit codes
 

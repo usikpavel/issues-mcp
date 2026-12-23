@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Base branch is configurable with `baseBranch` in `.solodotnetharness/harness.json` (default `dev`);
+  `counter`, `status`, `review` and `resume` use it. `--base` overrides it for `status`.
+
 ## 0.1.3 — 2026-12-11
 
 - Add the compact tagline to the README, package description and MCP server metadata.

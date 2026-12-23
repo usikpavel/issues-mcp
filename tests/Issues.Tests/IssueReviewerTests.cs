@@ -29,6 +29,17 @@ public sealed class IssueReviewerTests
     }
 
     [Test]
+    public async Task Review_Uses_Base_Branch_From_Harness_Json()
+    {
+        using var repo = CreateRepo(branch: "master", baseBranch: "master");
+
+        var result = IssueReviewer.Review(repo.Root, new ReviewRequest("100", "default", null));
+
+        await Assert.That(result.StrictFailures.Count).IsEqualTo(0);
+        await Assert.That(repo.GitOutput("status", "--porcelain").Trim()).IsEqualTo(string.Empty);
+    }
+
+    [Test]
     public async Task Refuses_File_Not_In_Progress()
     {
         using var repo = CreateRepo(inProgress: false);
@@ -81,10 +92,20 @@ public sealed class IssueReviewerTests
         await Assert.That(repo.GitOutput("status", "--porcelain").Trim()).IsEqualTo(string.Empty);
     }
 
-    private static TempGitRepo CreateRepo(bool inProgress = true, bool reviewQueue = true)
+    private static TempGitRepo CreateRepo(
+        bool inProgress = true,
+        bool reviewQueue = true,
+        string branch = "dev",
+        string? baseBranch = null)
     {
-        var repo = new TempGitRepo("dev");
+        var repo = new TempGitRepo(branch);
         repo.Write("Issues/COUNTER.md", "counter: 100\n\n100\n");
+        if (baseBranch is not null)
+        {
+            repo.Write(
+                ".solodotnetharness/harness.json",
+                "{ \"baseBranch\": \"" + baseBranch + "\" }");
+        }
         Directory.CreateDirectory(Path.Combine(repo.Root, "Issues", "In Progress"));
         if (reviewQueue)
             Directory.CreateDirectory(Path.Combine(repo.Root, "Issues", "Review"));
