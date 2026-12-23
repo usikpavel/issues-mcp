@@ -123,7 +123,7 @@ another base branch (for example `master`) sets it in `.solodotnetharness/harnes
 ### dnx (one-off)
 
 ```bash
-dnx IssuesMcp@0.1.4 --yes --version
+dnx IssuesMcp@0.1.4 --yes -- --version
 ```
 
 ### Global tool

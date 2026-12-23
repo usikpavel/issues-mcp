@@ -122,7 +122,7 @@ issues ui                                  # все задачи из всех �
 ### dnx (разовый запуск)
 
 ```bash
-dnx IssuesMcp@0.1.4 --yes --version
+dnx IssuesMcp@0.1.4 --yes -- --version
 ```
 
 ### Глобальный инструмент
