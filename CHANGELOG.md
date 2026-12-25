@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.5 — 2026-12-25
 
 - `issues cleanup [--tree <tree>] [--dry-run]` removes empty task folders left after the last task
   file is moved out (all queues of one tree); `move` and `review` do the same automatically after
