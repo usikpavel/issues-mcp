@@ -107,6 +107,7 @@ public static class IssueMover
         GitCommand.Run(tree.Path, "mv", "--", fromArgument, toArgument);
         if (!request.Commit)
         {
+            CleanupEmptyFolders(tree.Path);
             return new MoveResult(id.Normalized, tree.Id, occurrence.RelativePath, targetRelative, null);
         }
 
@@ -142,7 +143,21 @@ public static class IssueMover
             throw;
         }
 
+        CleanupEmptyFolders(tree.Path);
         return new MoveResult(id.Normalized, tree.Id, occurrence.RelativePath, targetRelative, message);
+    }
+
+    /// <summary>
+    /// После переноса файла каталог задачи мог опустеть: убираем пустые каталоги задач во всех
+    /// очередях этого дерева. Ошибка удаления — предупреждение: перенос уже закоммичен.
+    /// </summary>
+    private static void CleanupEmptyFolders(string treePath)
+    {
+        var result = IssueFolderCleanup.RemoveEmpty(Path.Combine(treePath, "Issues"));
+        foreach (var warning in result.Warnings)
+        {
+            Console.Error.WriteLine($"move: cleanup: {warning}");
+        }
     }
 
     /// <summary>

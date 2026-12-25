@@ -183,6 +183,7 @@ Subtasks live in a folder named after the task: `Issues/In Progress/042/042.1. T
 | `issues resume <n>` | Task passport: tree, branch, ahead/behind, commits, issue-file changes. |
 | `issues move <n> --tree <tree> --to <queue>` | Move one task file with `git mv` and one commit. |
 | `issues review <n> --tree <tree> [--note <text>]` | Add the ready marker, move to `Review`, commit and check strict. |
+| `issues cleanup [--tree <tree>] [--dry-run]` | Remove empty task folders left after moving the last task file out. |
 | `issues index [--json]` | Index tasks across all worktrees. |
 | `issues ui [--port 9181] [--no-browser]` | Local read-only dashboard. |
 | `issues mcp [--http [--port 9180]] [--repo <path>]` | MCP server over stdio or HTTP. |
@@ -225,6 +226,10 @@ folder. When a number exists in several worktrees, `show` exits with code `3` an
 `review` adds the `[готово к ревью]` marker to the `Состояние работ` section (or appends the section),
 commits the file, moves it to `Review` and prints the `status --strict` result. It is the one-command way
 to hand a task to review.
+
+After the move is committed, empty task folders left behind (`Issues/<queue>/<NNN>/`) are removed.
+`issues cleanup [--tree <tree>] [--dry-run]` removes the folders left by earlier moves in all queues of
+one tree; without `--tree` it cleans the main tree.
 
 ## Dashboard
 

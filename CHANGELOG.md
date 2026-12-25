@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- `issues cleanup [--tree <tree>] [--dry-run]` removes empty task folders left after the last task
+  file is moved out (all queues of one tree); `move` and `review` do the same automatically after
+  the move is committed.
+- `Issues.Core` 0.1.4: `IssueFolderCleanup` removes empty numeric task folders under
+  `Issues/<queue>/`; used by `issues` and `issue-worktree`.
+
 ## 0.1.4 — 2026-12-23
 
 - Base branch is configurable with `baseBranch` in `.solodotnetharness/harness.json` (default `dev`);

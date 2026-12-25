@@ -320,6 +320,88 @@ public sealed class IssueMoverTests
         await Assert.That(repo.GitOutput("status", "--porcelain").Trim()).IsEqualTo(string.Empty);
     }
 
+    [Test]
+    public async Task Removes_Empty_Task_Folder_After_Moving_Last_Subtask()
+    {
+        using var repo = CreateRepo();
+        EnsureQueue(repo.Root, "Review");
+        repo.Write("Issues/In Progress/100/100.1. Sub.md", "# 100.1. Sub\n");
+        repo.Commit("subtask");
+        var hash = Hash(Path.Combine(repo.Root, "Issues", "In Progress", "100", "100.1. Sub.md"));
+
+        var result = IssueMover.Move(repo.Root, new MoveRequest("100.1", "default", "Review", hash, Commit: true));
+
+        await Assert.That(result.To).IsEqualTo("Review/100/100.1. Sub.md");
+        await Assert.That(File.Exists(Path.Combine(repo.Root, "Issues", "Review", "100", "100.1. Sub.md"))).IsTrue();
+        await Assert.That(Directory.Exists(Path.Combine(repo.Root, "Issues", "In Progress", "100"))).IsFalse();
+        await Assert.That(Directory.Exists(Path.Combine(repo.Root, "Issues", "In Progress"))).IsTrue();
+        await Assert.That(repo.GitOutput("status", "--porcelain").Trim()).IsEqualTo(string.Empty);
+    }
+
+    [Test]
+    public async Task Keeps_Task_Folder_When_Another_File_Stays()
+    {
+        using var repo = CreateRepo();
+        EnsureQueue(repo.Root, "Review");
+        repo.Write("Issues/In Progress/100/100.1. Sub.md", "# 100.1. Sub\n");
+        repo.Write("Issues/In Progress/100/100.2. Sub.md", "# 100.2. Sub\n");
+        repo.Commit("subtasks");
+        var hash = Hash(Path.Combine(repo.Root, "Issues", "In Progress", "100", "100.1. Sub.md"));
+
+        IssueMover.Move(repo.Root, new MoveRequest("100.1", "default", "Review", hash, Commit: true));
+
+        await Assert.That(Directory.Exists(Path.Combine(repo.Root, "Issues", "In Progress", "100"))).IsTrue();
+        await Assert.That(File.Exists(Path.Combine(repo.Root, "Issues", "In Progress", "100", "100.2. Sub.md"))).IsTrue();
+    }
+
+    [Test]
+    public async Task Removes_Empty_Task_Folder_With_No_Commit()
+    {
+        using var repo = CreateRepo();
+        EnsureQueue(repo.Root, "Review");
+        repo.Write("Issues/In Progress/100/100.1. Sub.md", "# 100.1. Sub\n");
+        repo.Commit("subtask");
+        var hash = Hash(Path.Combine(repo.Root, "Issues", "In Progress", "100", "100.1. Sub.md"));
+
+        var result = IssueMover.Move(repo.Root, new MoveRequest("100.1", "default", "Review", hash, Commit: false));
+
+        await Assert.That(result.Commit).IsNull();
+        await Assert.That(Directory.Exists(Path.Combine(repo.Root, "Issues", "In Progress", "100"))).IsFalse();
+        await Assert.That(repo.GitOutput("status", "--porcelain")).Contains("Review/100");
+    }
+
+    [Test]
+    public async Task Keeps_Source_Folder_When_Commit_Fails()
+    {
+        using var repo = CreateRepo();
+        EnsureQueue(repo.Root, "Review");
+        repo.Write("Issues/In Progress/100/100.1. Sub.md", "# 100.1. Sub\n");
+        repo.Commit("subtask");
+        var hooks = Path.Combine(repo.Root, "test-hooks");
+        Directory.CreateDirectory(hooks);
+        var hook = Path.Combine(hooks, "pre-commit");
+        File.WriteAllText(hook, "#!/bin/sh\nexit 1\n");
+        if (!OperatingSystem.IsWindows())
+        {
+            File.SetUnixFileMode(
+                hook,
+                UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+        repo.Git("config", "core.hooksPath", hooks);
+        var source = Path.Combine(repo.Root, "Issues", "In Progress", "100", "100.1. Sub.md");
+        var hash = Hash(source);
+
+        await Assert.That(() => IssueMover.Move(
+                repo.Root,
+                new MoveRequest("100.1", "default", "Review", hash, Commit: true)))
+            .Throws<InvalidOperationException>();
+
+        await Assert.That(File.Exists(source)).IsTrue();
+        await Assert.That(Directory.Exists(Path.Combine(repo.Root, "Issues", "In Progress", "100"))).IsTrue();
+        await Assert.That(File.Exists(Path.Combine(repo.Root, "Issues", "Review", "100", "100.1. Sub.md"))).IsFalse();
+        await Assert.That(repo.GitOutput("status", "--porcelain", "--", "Issues").Trim()).IsEqualTo(string.Empty);
+    }
+
     static string Link(string text, string target) =>
         ((char)91).ToString() + text + (char)93 + "(" + "<" + target + ">" + ")";
 

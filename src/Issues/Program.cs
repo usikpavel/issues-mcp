@@ -1,5 +1,6 @@
 using System.CommandLine;
 using Issues.Common;
+using Issues.Features.Cleanup;
 using Issues.Features.Counter;
 using Issues.Features.Index;
 using Issues.Features.Locate;
@@ -20,6 +21,7 @@ root.Subcommands.Add(BuildShowCommand());
 root.Subcommands.Add(BuildResumeCommand());
 root.Subcommands.Add(BuildMoveCommand());
 root.Subcommands.Add(BuildReviewCommand());
+root.Subcommands.Add(BuildCleanupCommand());
 root.Subcommands.Add(BuildIndexCommand());
 root.Subcommands.Add(BuildMcpCommand());
 root.Subcommands.Add(BuildUiCommand());
@@ -353,6 +355,31 @@ static Command BuildReviewCommand()
         parse.GetValue(treeOption),
         parse.GetValue(noteOption)));
     return review;
+}
+
+static Command BuildCleanupCommand()
+{
+    var repoOption = RepoOption();
+    var treeOption = new Option<string?>("--tree")
+    {
+        Description = "Tree: default or a worktree folder name (default: the main worktree).",
+    };
+    var dryRunOption = new Option<bool>("--dry-run")
+    {
+        Description = "Show the empty task folders without removing them.",
+    };
+
+    var cleanup = new Command(
+        "cleanup",
+        "Remove empty task folders left after moving the last task file out (all queues of one tree).");
+    cleanup.Options.Add(repoOption);
+    cleanup.Options.Add(treeOption);
+    cleanup.Options.Add(dryRunOption);
+    cleanup.SetAction(parse => CleanupCommands.Run(
+        RepoRootPath(parse.GetValue(repoOption)),
+        parse.GetValue(treeOption),
+        parse.GetValue(dryRunOption)));
+    return cleanup;
 }
 
 static Command BuildIndexCommand()
